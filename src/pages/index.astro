@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandPanel from '../components/BrandPanel.astro';
+import ColumnStrip from '../components/ColumnStrip.astro';
+import ColumnDialog from '../components/ColumnDialog.astro';
+import { columns } from '../data/site';
+import '../styles/home.css';
+---
+<BaseLayout>
+  <main class="stage">
+    <BrandPanel />
+    <nav class="strips" aria-label="栏目">
+      {columns.map((column, index) => <ColumnStrip column={column} index={index} />)}
+    </nav>
+    <div class="rain" aria-hidden="true"></div>
+  </main>
+
+  {columns.map((column, index) => <ColumnDialog column={column} index={index} />)}
+</BaseLayout>
+
+<script>
+  import { fitTitle, preloadTitleFont } from '../lib/dialogTitle';
+
+  preloadTitleFont();
+
+  // 点长条 → 打开对应弹层
+  document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((strip) => {
+    strip.addEventListener('click', async () => {
+      const dialog = document.getElementById(strip.dataset.openDialog!) as HTMLDialogElement | null;
+      if (!dialog) return;
+      dialog.showModal();
+      await fitTitle(dialog);
+    });
+  });
+
+  document.querySelectorAll<HTMLDialogElement>('dialog.layer').forEach((dialog) => {
+    // 点 BACK 关闭
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
+    // 点弹层空白处关闭（Esc 关闭由浏览器自带）
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    // Tab 只在弹层里的可点击元素之间循环，不跑到浏览器地址栏
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const items = [...dialog.querySelectorAll<HTMLElement>('a[href], button')];
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const next = (at + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      items[next].focus();
+    });
+  });
+</script>

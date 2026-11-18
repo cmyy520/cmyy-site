@@ -1,0 +1,54 @@
+---
+/**
+ * 点击长条后弹出的栏目层：大标题、说明小字、副标题（暂空）、三行入口、BACK。
+ * 用原生 <dialog>：自带焦点锁定、Esc 关闭、关闭后焦点回到原来的长条。
+ */
+import type { Column } from '../data/site';
+import { pixelIconSvg } from '../lib/pixelIcons';
+
+interface Props {
+  column: Column;
+  index: number;
+}
+const { column, index } = Astro.props;
+const num = String(index + 1).padStart(2, '0');
+const upper = column.name.toUpperCase();
+const id = `dialog-${column.id}`;
+---
+<dialog class="layer" id={id} aria-labelledby={`${id}-title`}>
+  <div class="panel">
+    <h2 class="title" id={`${id}-title`}>
+      <span class="visually-hidden">{column.name}{column.zh ? `（${column.zh}）` : ''}</span>
+      <span class:list={['title-art', { long: column.name.length > 10 }]} aria-hidden="true">
+        <svg data-title-svg>
+          <defs>
+            <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="1000">
+              <rect x="-500" y="-500" width="3000" height="1000" fill="#fff" />
+              <g class="cuts" fill="#000"></g>
+            </mask>
+          </defs>
+          <text class="t" x="0" y="0" font-size="100" letter-spacing="-2" fill="#ff8a36"
+            transform="skewX(-6)" mask={`url(#${id}-cut)`}>{upper}</text>
+        </svg>
+      </span>
+    </h2>
+    <p class="tagline" aria-hidden="true">CMYY.LOG : COLUMN {num} /// WELCOME : {upper}</p>
+    <p class="sub">{column.subtitle}</p>
+    <ul class="rows">
+      {column.rows.map((row) => (
+        <li class="row">
+          <span class="ico" set:html={pixelIconSvg(row.icon)} />
+          <span class="txt">{row.text}</span>
+          {row.href ? (
+            <a class="go" href={row.href} aria-label={`进入：${row.text}`}>›</a>
+          ) : (
+            <span class="go" aria-hidden="true">›</span>
+          )}
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="back" data-close-dialog autofocus>
+      <i aria-hidden="true">‹</i><span class="pixel">BACK</span>
+    </button>
+  </div>
+</dialog>

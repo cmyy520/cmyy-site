@@ -1,0 +1,32 @@
+---
+import '@fontsource/montserrat/latin-900.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = site.title, description = site.description } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0b0b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+    <script>
+      // 切到别的标签页时暂停背景动画，节省电量
+      document.addEventListener('visibilitychange', () => {
+        document.body.classList.toggle('is-hidden', document.hidden);
+      });
+    </script>
+  </body>
+</html>

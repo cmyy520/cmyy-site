@@ -1,0 +1,64 @@
+/* ===== 全站基础：颜色、字体、通用规则 ===== */
+
+/* 像素字：Fusion Pixel 12px（OFL），由 scripts/subset-pixel-font.mjs 生成子集 */
+@font-face {
+  font-family: 'CMYY Pixel';
+  src: url('/fonts/fusion-pixel-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0b0b0b;
+  --accent: #ff8a36;            /* 主橘色，只做点缀（"余晖"） */
+  --strip-warm: #8e4b22;        /* 开放栏目：暗橘 */
+  --strip-warm-2: #82441f;
+  --strip-gray: #2b2b2b;        /* 未开放栏目：石墨灰 */
+  --strip-gray-2: #242424;
+  --cream: #f4ebdf;             /* 标签奶油白 */
+
+  --font-pixel: 'CMYY Pixel', monospace;
+  --font-number: 'Montserrat', sans-serif;
+  --font-brand: 'Archivo Variable', 'Archivo', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+
+  /* 细微颗粒纹理（亮色小噪点），用在深色底上 */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: #eee;
+  font: 16px/1.8 var(--font-serif);
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+.pixel {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* 系统开启"减少动态效果"时，关闭所有动画 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* 切到其他标签页时暂停动画（由 BaseLayout 里的脚本切换） */
+.is-hidden *, .is-hidden *::before, .is-hidden *::after { animation-play-state: paused !important; }
