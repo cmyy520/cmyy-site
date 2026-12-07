@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/noto-serif-sc": "^5.3.2",
     "astro": "^7.4.12"
   },
   "devDependencies": {

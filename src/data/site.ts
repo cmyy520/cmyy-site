@@ -70,7 +70,11 @@ export const columns: Column[] = [
     zh: '关于我',
     subtitle: '',
     open: true,
-    rows: [emptyRow('avatar'), emptyRow('avatar'), emptyRow('avatar')],
+    rows: [
+      { icon: 'avatar', text: '为何陈末忆雨？', href: '/about/' },
+      emptyRow('avatar'),
+      emptyRow('avatar'),
+    ],
   },
   tbc('tbc-4'),
   tbc('tbc-5'),

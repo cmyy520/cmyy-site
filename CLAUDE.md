@@ -13,8 +13,10 @@
 
 ### Gemini（Antigravity CLI）
 - 程序在 `%USERPROFILE%\.agy\bin\agy.exe`。不要放在 `AppData` 下：Claude 桌面应用写进 `AppData` 的文件会被重定向，主人的终端看不到。
-- 必须在 `D:\cmyy-writing` 里运行，固定加 `--mode default`，防止它自动改文件：
-  `agy -p "写作任务" --model gemini-4-hydrogen-medium --mode default --print-timeout 300s`
+- 必须在 `D:\cmyy-writing` 里运行，固定加 `--mode plan`（只认 `accept-edits` / `auto` / `plan`，不认 `default`；不加时默认是会自动改文件的 `auto`）：
+  `agy -p "写作任务" --model gemini-4-hydrogen-medium --mode plan --print-timeout 300s`
   - 重要文字用 `gemini-4-hydrogen-high`。
+  - 在 Windows PowerShell 5.1 里传参，任务说明里**不要用英文双引号**，否则参数会被截断（报错退出码 2）。引用文字用「」。
+  - 调用前后对比 `D:\cmyy-writing` 的文件列表，确认它没有改动文件。
 - 任务说明里写清楚网站风格、用在哪里、字数限制、要几个候选。不要把网站代码发给它。
 - 调用失败（比如额度用完）时，把报错原文告诉主人，由主人决定怎么办。

@@ -1,0 +1,67 @@
+/* ===== 文章类页面（目前只有"关于我"）：长中文阅读版式 ===== */
+
+.article-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 24px 96px;
+  /* 深色颗粒底，底部一抹很淡的余晖 */
+  background:
+    radial-gradient(120% 60% at 50% 115%, rgba(255, 138, 54, .10), transparent 70%),
+    #0b0b0b var(--noise);
+}
+
+/* 回首页：和弹层里的 BACK 同一套样子，缩小一号 */
+.back-home {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 4px 22px 4px 4px; border-radius: 30px;
+  color: #eee; text-decoration: none;
+  background: #121212; border: 2px solid #050505;
+  box-shadow: inset 0 0 0 1px #3c3c3c, 0 3px 0 #000;
+  transition: box-shadow .2s;
+}
+.back-home i {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #111; font: 700 26px/1 Georgia, serif; font-style: normal; padding-bottom: 3px;
+}
+.back-home .pixel { font-size: 24px; line-height: 1; letter-spacing: 4px; }
+.back-home:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 3px 0 #000; }
+
+.essay {
+  width: min(34em, 100%);
+  margin: 9vh auto 0;
+  font-family: var(--font-serif);
+  color: var(--cream);
+}
+
+.essay-head { margin-bottom: 40px; }
+.kicker {
+  margin: 0 0 14px;
+  font: italic 900 14px/1.4 var(--font-brand); font-stretch: 125%;
+  letter-spacing: .5px; color: var(--accent);
+}
+.essay h1 {
+  margin: 0;
+  font-size: 30px; font-weight: 400; line-height: 1.5; letter-spacing: 2px;
+  color: #fff3e6;
+}
+/* 标题下的橘色短线，和首页长条标签的下划线一致 */
+.essay h1::after {
+  content: ''; display: block; width: 24px; height: 3px; margin-top: 18px;
+  background: var(--accent); box-shadow: 2px 2px 0 rgba(40, 16, 4, .35);
+}
+
+.prose { font-size: 17px; line-height: 2.1; letter-spacing: .5px; }
+/* 左对齐而不是两端对齐：颜表情或英文单词换到下一行时，上一行不会被拉开字距 */
+.prose p { margin: 0 0 1.4em; }
+.prose p:last-child { margin-bottom: 0; }
+/* 颜表情不能在中间断行 */
+.prose .kaomoji { white-space: nowrap; letter-spacing: 0; }
+
+@media (max-width: 700px) {
+  .article-page { padding: 24px 20px 72px; }
+  .essay { margin-top: 48px; }
+  .kicker { font-size: 12px; }
+  .essay h1 { font-size: 24px; }
+  .prose { font-size: 16px; line-height: 2; }
+}
