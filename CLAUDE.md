@@ -1,6 +1,20 @@
 @AGENTS.md
 
-## 仅给 Claude Code
+## 仅给 Claude Code：怎么调用另外两个 AI
 
-- 需要第二意见时（代码审查、疑难排查、方案验证），可以用 Codex 插件把任务交给 Codex。派任务时把必要背景写进任务说明，因为 Codex 看不到这段对话。
-- Codex 会消耗主人 ChatGPT 订阅的额度，不要开启 review gate，也不要为小改动频繁调用。
+### Codex（GPT）
+- 用插件的 companion 脚本派任务，指定模型和强度：
+  `node "<插件目录>/scripts/codex-companion.mjs" task --fresh --model gpt-6.2-sol --effort xhigh "任务说明"`
+  - 只审查不改代码：不加 `--write`。写后端代码：加 `--write`，并在任务说明里写明要在哪个 `codex/` 分支上工作。
+  - 运行时间长，放到后台运行，完成后再读结果。
+- 审查不要用 `/codex:review`：它不能指定模型和强度，只会用 Codex 设置里的默认值。
+- 主人的 Codex 个人设置会让它先建议模型、等确认。所以任务说明开头要写明"主人已选定 gpt-6.2-sol + xhigh，直接开始，不要停下来确认模型"。
+- Codex 看不到对话，必要背景写进任务说明。不要开启 review gate，不要为小改动频繁调用。
+
+### Gemini（Antigravity CLI）
+- 程序在 `%USERPROFILE%\.agy\bin\agy.exe`。不要放在 `AppData` 下：Claude 桌面应用写进 `AppData` 的文件会被重定向，主人的终端看不到。
+- 必须在 `D:\cmyy-writing` 里运行，固定加 `--mode default`，防止它自动改文件：
+  `agy -p "写作任务" --model gemini-4-hydrogen-medium --mode default --print-timeout 300s`
+  - 重要文字用 `gemini-4-hydrogen-high`。
+- 任务说明里写清楚网站风格、用在哪里、字数限制、要几个候选。不要把网站代码发给它。
+- 调用失败（比如额度用完）时，把报错原文告诉主人，由主人决定怎么办。

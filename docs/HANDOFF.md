@@ -134,6 +134,7 @@
 ### 协作方式更新（2026-12-07）
 - 改用本地 Claude Code 开发，并通过 Codex 插件让 Codex 做独立审查。
 - 新增 `AGENTS.md`（两个 AI 共用的项目说明）和 `CLAUDE.md`（引入 `AGENTS.md`）。进度仍只记在本节。
+- 主人确认三个 AI 的分工：Claude（Opus 5.5）总指挥 + 前端；Codex（gpt-6.2-sol xhigh）后端 + 整体代码审查；Gemini 4 Hydrogen 写文字（在 `D:\cmyy-writing` 工作）。详见 `AGENTS.md`。
 
 ### 下一步建议
 第二阶段：相册列表 + 照片浏览 + PhotoSwipe 大图查看。开始前先确认：弹层里 Interests 的三行（耳机/相机/手柄）分别链接到哪里，相册页是否就是"相机"那一行的入口。
