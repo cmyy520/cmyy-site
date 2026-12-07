@@ -1,7 +1,8 @@
 ---
 /**
  * 点击长条后弹出的栏目层：大标题、说明小字、副标题（暂空）、三行入口、BACK。
- * 用原生 <dialog>：自带焦点锁定、Esc 关闭、关闭后焦点回到原来的长条。
+ * 用原生 <dialog>：自带模态和 Esc 关闭。关闭后焦点回到原来的长条、
+ * Tab 只在弹层内循环，这两件事由 pages/index.astro 里的脚本负责。
  */
 import type { Column } from '../data/site';
 import { pixelIconSvg } from '../lib/pixelIcons';
@@ -14,11 +15,13 @@ const { column, index } = Astro.props;
 const num = String(index + 1).padStart(2, '0');
 const upper = column.name.toUpperCase();
 const id = `dialog-${column.id}`;
+// 读屏念出的标题，和长条的读法保持一致，带编号；未开放的栏目注明，避免 04–06 念起来一模一样
+const srTitle = `${num} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
 ---
 <dialog class="layer" id={id} aria-labelledby={`${id}-title`}>
   <div class="panel">
     <h2 class="title" id={`${id}-title`}>
-      <span class="visually-hidden">{column.name}{column.zh ? `（${column.zh}）` : ''}</span>
+      <span class="visually-hidden">{srTitle}</span>
       <span class:list={['title-art', { long: column.name.length > 10 }]} aria-hidden="true">
         <svg data-title-svg>
           <defs>

@@ -62,3 +62,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* 切到其他标签页时暂停动画（由 BaseLayout 里的脚本切换） */
 .is-hidden *, .is-hidden *::before, .is-hidden *::after { animation-play-state: paused !important; }
+
+/* 弹层遮罩（::backdrop）的同样两条规则。
+   必须放在 @supports 里：如果和上面写在一起，旧浏览器不认 ::backdrop 时会丢掉整条规则；
+   只是分开写也不行，构建时压缩器会把它们重新合并。 */
+@supports selector(::backdrop) {
+  @media (prefers-reduced-motion: reduce) {
+    *::backdrop { animation: none !important; transition: none !important; }
+  }
+  .is-hidden *::backdrop { animation-play-state: paused !important; }
+}

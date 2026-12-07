@@ -23,10 +23,11 @@ const { title = site.title, description = site.description } = Astro.props;
   <body>
     <slot />
     <script>
-      // 切到别的标签页时暂停背景动画，节省电量
-      document.addEventListener('visibilitychange', () => {
-        document.body.classList.toggle('is-hidden', document.hidden);
-      });
+      // 切到别的标签页时暂停背景动画，节省电量。
+      // 先同步一次：页面可能本来就是在后台标签页里打开的。
+      const syncHidden = () => document.body.classList.toggle('is-hidden', document.hidden);
+      syncHidden();
+      document.addEventListener('visibilitychange', syncHidden);
     </script>
   </body>
 </html>

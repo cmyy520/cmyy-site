@@ -23,17 +23,24 @@ import '../styles/home.css';
 
   preloadTitleFont();
 
+  // 记住每个弹层是从哪条长条打开的，关闭后把焦点还给它。
+  // 不能靠浏览器自己恢复：Safari 等浏览器点按钮时不会把焦点放到按钮上。
+  const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
+
   // 点长条 → 打开对应弹层
   document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((strip) => {
     strip.addEventListener('click', async () => {
       const dialog = document.getElementById(strip.dataset.openDialog!) as HTMLDialogElement | null;
       if (!dialog) return;
+      openers.set(dialog, strip);
       dialog.showModal();
       await fitTitle(dialog);
     });
   });
 
   document.querySelectorAll<HTMLDialogElement>('dialog.layer').forEach((dialog) => {
+    // 不管用 Esc、BACK 还是点空白关闭，都会触发 close 事件
+    dialog.addEventListener('close', () => openers.get(dialog)?.focus());
     // 点 BACK 关闭
     dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
     // 点弹层空白处关闭（Esc 关闭由浏览器自带）
