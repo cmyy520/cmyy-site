@@ -3,9 +3,10 @@
 .stage {
   position: relative;
   display: grid;
-  /* 三条橘色栏是主角；左栏让出一些，灰栏约为橘色栏一半宽 */
-  grid-template-columns: var(--hero-w) repeat(3, minmax(0, 1fr)) repeat(3, minmax(0, .5fr));
+  /* 左栏 30%，右边六条长条平时等宽（2026-12-09 起），鼠标停在哪条哪条变宽（见下方 .strips） */
+  grid-template-columns: var(--hero-w) minmax(0, 1fr);
   --hero-w: 30%;
+  --strip-rest: calc(70vw / 6);   /* 每条长条平时的宽度：(100% − 左栏 30%) ÷ 6；改了 --hero-w 要一起改 */
   height: 100vh;
   height: 100dvh;
   min-height: 560px;
@@ -62,7 +63,8 @@
 .poem span { display: block; white-space: nowrap; }
 
 /* ---------- 六条竖长条 ---------- */
-.strips { display: contents; }
+.strips { display: flex; min-width: 0; }
+.strips > .strip { flex: 1 1 0; min-width: 0; }
 
 .strip {
   position: relative;
@@ -73,9 +75,24 @@
   background-color: var(--strip-warm);
   border-left: 2px solid rgba(0, 0, 0, .35);
   box-shadow: inset 0 -3px 0 rgba(255, 138, 54, .75);   /* 底边细橘线 */
-  transition: background-color .3s;
+  transition: background-color .3s, flex-grow .45s cubic-bezier(.3, .7, .3, 1);
 }
 .strip:nth-child(even) { background-color: var(--strip-warm-2); }
+/* 悬停 / 键盘聚焦的那条变宽：橘色 1.5 倍、灰色 1.3 倍，其余几条一起让位。
+   900px 以下长条太窄，让位后单词右边留不出空隙，只保持等宽 */
+@media (hover: hover) and (min-width: 900px) {
+  .strips > .strip:hover { flex-grow: 1.5; }
+  .strips > .strip.tbc:hover { flex-grow: 1.3; }
+}
+@media (min-width: 900px) {
+  .strips > .strip:focus-visible { flex-grow: 1.5; }
+  .strips > .strip.tbc:focus-visible { flex-grow: 1.3; }
+}
+/* 701–829px：等宽时橘色长条不到 96px，放不下 Interests（最小一格 2px）加两边留白。这一段橘色稍宽、灰色稍窄（灰色此时只留数字） */
+@media (max-width: 829.9px) and (min-width: 701px) {
+  .strips > .strip { flex-grow: 1.2; }
+  .strips > .strip.tbc { flex-grow: .8; }
+}
 .strip::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--noise); }
 
 /* 只保留一条很淡的浅色斜带（大圆圈和黑色粗斜带已按要求删除） */
@@ -86,19 +103,26 @@
   animation: shapes 26s ease-in-out infinite alternate;
 }
 
-/* 栏目名字的像素格大小：跟长条宽度走，取整数像素才清晰，最小 2px。
-   灰色长条只有橘色的一半宽，字也跟着小一号 */
-.strip { --cell: clamp(2px, 1.7cqw, 6px); --label-h: calc(var(--cell) * 18 + 10px); }
-.strip.tbc { --cell: clamp(2px, 2.2cqw, 4px); --label-h: calc(var(--cell) * 27 + 34px); }   /* 三行 + coming soon */
+/* 栏目名字的像素格大小：按长条"平时"的宽度算，悬停变宽时不跟着跳。
+   取"别的长条变宽、这条被挤窄（约平时的 92%）时，最长的单词（41 格）左边 6px、右边至少 8px 留白还放得下"的最大整数像素，2–6px；
+   矮屏上再按高度封顶（约 0.6% 屏高），免得三行字把数字挤小。
+   --label-h 六条统一按最高的标签（灰色：三行 + coming soon）留位，六个数字才一样大 */
+.strip {
+  --cell: clamp(2px, min((var(--strip-rest) * .92 - 14px) / 41, .6vh), 6px);
+  --label-h: calc(var(--cell) * 27 + 34px);
+}
 @supports (width: round(down, 5.5px, 1px)) {
-  .strip { --cell: clamp(2px, round(1.7cqw, 1px), 6px); }
-  .strip.tbc { --cell: clamp(2px, round(down, 2.2cqw, 1px), 4px); }   /* 灰色取下整，continued 才不会超宽 */
+  .strip { --cell: clamp(2px, round(down, min((var(--strip-rest) * .92 - 14px) / 41, .6vh), 1px), 6px); }
 }
 
 /* 数字：像素书法字形，一位数（见 src/lib/brushDigits.ts）。
-   宽度约为长条宽的 58%；宽而矮的窗口里再按长条高度封顶，保证下排标签还在长条里。
+   宽度约为长条宽的 58%：只跟一半的变宽幅度，悬停时平滑放大一点（橘色约 +25%，灰色约 +12%）；
+   宽而矮的窗口里再按长条高度封顶，保证下排标签还在长条里。
    --num-ratio（数字画布的高宽比）由 ColumnStrip.astro 写在长条上 */
-.strip { --num-w: min(58cqw, (50cqh - var(--label-h) - 32px) / var(--num-ratio)); }
+.strip {
+  --num-base: calc(var(--strip-rest) + (100cqw - var(--strip-rest)) * .5);
+  --num-w: min(var(--num-base) * .58, (50cqh - var(--label-h) - 32px) / var(--num-ratio));
+}
 .strip .num {
   position: absolute;
   left: 6px;
@@ -158,8 +182,8 @@
 .strip.tbc .label b { display: block; color: #9a9690; filter: none; }
 .strip.tbc .label b::after { display: none; }
 .strip.tbc:hover .label b, .strip.tbc:focus-visible .label b { color: #c9b6a4; }
-/* 灰色长条窄于 90px 时放不下 continued（最小一格 2px 也要 80px），只留数字；读屏仍会念"尚未开放" */
-@container (max-width: 89.9px) { .strip.tbc .label { display: none; } }
+/* 860px 以下的电脑 / 平板：长条不到 100px 宽，灰色长条放不下 continued，只留数字；读屏仍会念"尚未开放" */
+@media (max-width: 859.9px) and (min-width: 701px) { .strip.tbc .label { display: none; } }
 /* 未开放的栏目点了不弹窗：悬停、聚焦（手机上是点一下）时显示一行 coming soon */
 .strip.tbc { cursor: default; }
 .strip.tbc .label small:empty { display: none; }
@@ -294,6 +318,7 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
 /* ---------- 手机：标识在上，六条变横条 ---------- */
 @media (max-width: 700px) {
   .stage { display: block; height: auto; min-height: 0; }
+  .strips { display: block; }
   .hero { padding: 30px 22px 28px; gap: 26px; --poem-fs: 14px; }
   /* 竖屏：CMYY 在左，英文和中文标识叠在右边，合成一张横向名片 */
   .brand-stack {
