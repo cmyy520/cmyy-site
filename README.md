@@ -9,7 +9,7 @@
 ## 技术
 
 - [Astro](https://astro.build/)：生成静态网站
-- 字体：Fusion Pixel（像素字）、Montserrat、Archivo，均为 OFL 开源授权
+- 字体：Fusion Pixel（像素字）、Archivo，均为 OFL 开源授权；首页数字是构建时生成的像素书法 SVG（`src/lib/brushDigits.ts`）
 
 ## 在自己电脑上运行
 

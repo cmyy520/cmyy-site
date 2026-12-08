@@ -16,7 +16,7 @@ const num = String(index + 1).padStart(2, '0');
 const upper = column.name.toUpperCase();
 const id = `dialog-${column.id}`;
 // 读屏念出的标题，和长条的读法保持一致，带编号；未开放的栏目注明，避免 04–06 念起来一模一样
-const srTitle = `${num} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
+const srTitle = `${index + 1} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
 ---
 {/* tabindex="-1"：开关动画期间内容不能聚焦，焦点暂时放在弹层本身 */}
 <dialog class="layer" id={id} aria-labelledby={`${id}-title`} tabindex="-1">

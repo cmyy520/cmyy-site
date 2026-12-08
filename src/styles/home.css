@@ -86,37 +86,49 @@
   animation: shapes 26s ease-in-out infinite alternate;
 }
 
-/* 数字：左边那位只切掉一小条，01–06 能读完整。
-   宽度跟长条宽走；宽而矮的窗口里再按长条高度封顶，保证下排标签还在长条里 */
-.strip { --num-w: min(112cqw, 94cqh - 170px); }
+/* 栏目名字的像素格大小：跟长条宽度走，取整数像素才清晰，最小 2px。
+   灰色长条只有橘色的一半宽，字也跟着小一号 */
+.strip { --cell: clamp(2px, 1.7cqw, 6px); --label-h: calc(var(--cell) * 18 + 10px); }
+.strip.tbc { --cell: clamp(2px, 2.2cqw, 4px); --label-h: calc(var(--cell) * 27 + 34px); }   /* 三行 + coming soon */
+@supports (width: round(down, 5.5px, 1px)) {
+  .strip { --cell: clamp(2px, round(1.7cqw, 1px), 6px); }
+  .strip.tbc { --cell: clamp(2px, round(down, 2.2cqw, 1px), 4px); }   /* 灰色取下整，continued 才不会超宽 */
+}
+
+/* 数字：像素书法字形，一位数（见 src/lib/brushDigits.ts）。
+   宽度约为长条宽的 58%；宽而矮的窗口里再按长条高度封顶，保证下排标签还在长条里。
+   --num-ratio（数字画布的高宽比）由 ColumnStrip.astro 写在长条上 */
+.strip { --num-w: min(58cqw, (50cqh - var(--label-h) - 32px) / var(--num-ratio)); }
 .strip .num {
   position: absolute;
-  left: calc(var(--num-w) * -.089);           /* 切掉数字宽度的约 9%，六条比例一致 */
+  left: 6px;
   display: block;
-  color: #5a2d12;
+  color: #b5632e;                              /* 比橘色长条略亮一点、带颗粒，像刻在长条里 */
   white-space: nowrap;
   transition: transform .35s ease, color .35s;
 }
 .strip .num svg {
   display: block; width: var(--num-w); height: auto; overflow: visible;
-  filter: drop-shadow(3px 4px 0 rgba(50, 20, 6, .42));
-  transition: filter .35s;
+  filter: drop-shadow(1px 1px 0 rgba(255, 214, 176, .12)) drop-shadow(-1px -1px 0 rgba(40, 14, 2, .3));
 }
 .strip.up .num { top: 12%; }
 .strip.down .num { top: 50%; }
 
-/* 标签：奶油白像素字 + 橘色短下划线，负责让人一眼看懂是什么 */
+/* 标签：奶油白像素单词（见 src/lib/pixelWords.ts）+ 橘色短下划线，负责让人一眼看懂是什么 */
 .strip .label { position: absolute; left: 0; right: 0; padding-left: 6px; }
-/* 标签紧贴数字下方：数字高约为宽的 0.527 倍 */
-.strip.up .label { top: calc(12% + var(--num-w) * .527 + 16px); }
-.strip.down .label { top: calc(50% + var(--num-w) * .527 + 16px); }
+/* 标签紧贴数字下方 */
+.strip.up .label { top: calc(12% + var(--num-w) * var(--num-ratio) + 12px); }
+.strip.down .label { top: calc(50% + var(--num-w) * var(--num-ratio) + 12px); }
 .strip .label b {
   display: inline-block;
-  font-family: var(--font-pixel); font-weight: 400; font-size: 24px; line-height: 1.25;
-  white-space: nowrap;
   color: var(--cream);
-  text-shadow: 2px 2px 0 rgba(40, 16, 4, .45);
+  filter: drop-shadow(2px 2px 0 rgba(40, 16, 4, .45));
   transition: color .3s;
+}
+/* 每个单词一个 SVG，一格 = --cell 像素；电脑上一词一行，行与行之间空的就是字库里留的下伸行 */
+.strip .label .word {
+  display: block; width: calc(var(--cols) * var(--cell)); height: auto;
+  shape-rendering: crispEdges; overflow: visible;
 }
 .strip .label b::after {
   content: ''; display: block; width: 24px; height: 3px; margin-top: 7px;
@@ -132,10 +144,7 @@
   opacity: 0; transition: opacity .4s;
 }
 .strip:hover::after, .strip:focus-visible::after { opacity: 1; }
-.strip:hover .num, .strip:focus-visible .num { transform: translateX(6px); }
-.strip:not(.tbc):hover .num svg, .strip:not(.tbc):focus-visible .num svg {
-  filter: drop-shadow(3px 4px 0 rgba(50, 20, 6, .42)) brightness(1.08) saturate(1.15);
-}
+.strip:hover .num, .strip:focus-visible .num { transform: translateX(6px); color: #c87439; }
 .strip:hover .label b, .strip:focus-visible .label b { color: #ffe1c4; }
 .strip:hover .label b::after, .strip:focus-visible .label b::after { width: 100%; }
 
@@ -146,9 +155,11 @@
 .strip.tbc .num svg { filter: drop-shadow(1px 1px 0 rgba(255, 210, 170, .08)) drop-shadow(-1px -1px 0 rgba(0, 0, 0, .25)); }
 .strip.tbc:hover .num, .strip.tbc:focus-visible .num { color: #57514b; }
 .strip.tbc::after { background: linear-gradient(0deg, rgba(255, 138, 54, .22), transparent 55%); }
-.strip.tbc .label b { display: block; color: #9a9690; font-size: 16px; line-height: 1.5; text-shadow: none; }
+.strip.tbc .label b { display: block; color: #9a9690; filter: none; }
 .strip.tbc .label b::after { display: none; }
 .strip.tbc:hover .label b, .strip.tbc:focus-visible .label b { color: #c9b6a4; }
+/* 灰色长条窄于 90px 时放不下 continued（最小一格 2px 也要 80px），只留数字；读屏仍会念"尚未开放" */
+@container (max-width: 89.9px) { .strip.tbc .label { display: none; } }
 /* 未开放的栏目点了不弹窗：悬停、聚焦（手机上是点一下）时显示一行 coming soon */
 .strip.tbc { cursor: default; }
 .strip.tbc .label small:empty { display: none; }
@@ -278,14 +289,7 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
 @media (max-width: 900px) and (min-width: 701px) {
   .hero { --poem-fs: min(15px, 1.75vw); }
   .poem { letter-spacing: 0; }
-  /* 灰栏这时只有五六十像素宽，放不下 continued，只留数字（读屏仍会念"尚未开放"） */
-  .strip.tbc .label { display: none; }
 }
-/* 灰栏只有橘色栏一半宽：1100 以下 continued 用最小的 12px 像素字 */
-@media (max-width: 1100px) and (min-width: 701px) { .strip.tbc .label b { font-size: 12px; } }
-/* 像素字按 12 的倍数取字号才清晰；窄宽度下降级，保证 continued 不溢出 */
-@media (max-width: 1200px) and (min-width: 701px) { .strip .label b { font-size: 16px; } }
-@media (max-width: 820px) and (min-width: 701px) { .strip .label b, .strip.tbc .label b { font-size: 12px; } }
 
 /* ---------- 手机：标识在上，六条变横条 ---------- */
 @media (max-width: 700px) {
@@ -304,12 +308,16 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
   .rain { display: none; }
   .strip { display: block; width: 100%; height: 104px; border-left: 0; border-top: 2px solid rgba(0, 0, 0, .2); }
   .strip .shapes { background-attachment: scroll; }
-  .strip .num { top: 50% !important; margin-top: -48px; left: -10px; right: auto; }
-  .strip .num svg { width: auto; height: 96px; }
-  .strip.down .num { left: auto; right: -6px; }
-  .strip .label { top: 50% !important; transform: translateY(-50%); left: 158px; right: auto; }
+  .strip, .strip.tbc { --cell: 3px; }
+  .strip .num { top: 50% !important; margin-top: -36px; left: 14px; right: auto; }
+  .strip .num svg { width: auto; height: 72px; }
+  .strip.down .num { left: auto; right: 16px; }
+  .strip .label { top: 50% !important; transform: translateY(-50%); left: 90px; right: auto; }
   .strip.down .label { left: 20px; }
-  .strip .label b { font-size: 24px; }
+  /* 手机横条很宽：单词排成一行 */
+  .strip .label b.words { font-size: 0; line-height: 0; white-space: nowrap; }
+  .strip .label .word { display: inline-block; vertical-align: top; margin-right: calc(var(--cell) * 3); }
+  .strip .label .word:last-child { margin-right: 0; }
 
   .row { min-height: 60px; gap: 10px; }
   .ico { width: 40px; height: 40px; }

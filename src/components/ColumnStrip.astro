@@ -4,15 +4,20 @@
  * 单号数字靠上、双号数字靠下；未开放的栏目显示为灰色，点了不弹窗，悬停或聚焦时显示 coming soon。
  */
 import type { Column } from '../data/site';
+import { brushDigit, BRUSH_DIGIT_RATIO } from '../lib/brushDigits';
+import { pixelWord } from '../lib/pixelWords';
 
 interface Props {
   column: Column;
   index: number;
 }
 const { column, index } = Astro.props;
-const num = String(index + 1).padStart(2, '0');
+// 数字只留一位，用像素书法字形（见 lib/brushDigits.ts）
+const num = String(index + 1);
+const digit = brushDigit(index + 1);
 const position = index % 2 === 0 ? 'up' : 'down';
-const words = column.name.split(' ');
+// 栏目名字按单词画成像素图案（见 lib/pixelWords.ts），每个单词一个 SVG，电脑上一词一行、手机上排成一行
+const words = column.name.split(' ').map(pixelWord);
 const label = `${num} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
 const gid = `num-${index}`;
 ---
@@ -24,36 +29,29 @@ const gid = `num-${index}`;
   aria-haspopup={column.open ? 'dialog' : undefined}
   aria-disabled={column.open ? undefined : 'true'}
   aria-label={label}
+  style={`--num-ratio:${BRUSH_DIGIT_RATIO.toFixed(4)}`}
 >
   <span class="shapes" aria-hidden="true"></span>
   <span class="num" aria-hidden="true">
-    <svg viewBox="0 0 190 112">
+    <svg viewBox={digit.viewBox}>
+      {/* 数字和底色同色系、带颗粒，像刻在长条里（橘色、灰色长条同一种做法，颜色在 home.css） */}
       <defs>
-        {column.open ? (
-          <linearGradient id={`${gid}-fill`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffe6c9" />
-            <stop offset=".55" stop-color="#ffc48c" />
-            <stop offset="1" stop-color="#ff9b4f" />
-          </linearGradient>
-        ) : (
-          <filter id={`${gid}-grain`} x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed={index + 7} result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .55 -.2" result="speck" />
-            <feComposite in="speck" in2="SourceAlpha" operator="in" result="tex" />
-            <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="tex" /></feMerge>
-          </filter>
-        )}
+        <filter id={`${gid}-grain`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed={index + 7} result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .55 -.2" result="speck" />
+          <feComposite in="speck" in2="SourceAlpha" operator="in" result="tex" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="tex" /></feMerge>
+        </filter>
       </defs>
-      <text
-        x="2" y="100" font-size="128" letter-spacing="-5"
-        font-family="Montserrat, sans-serif" font-weight="900"
-        fill={column.open ? `url(#${gid}-fill)` : 'currentColor'}
-        filter={column.open ? undefined : `url(#${gid}-grain)`}
-      >{num}</text>
+      <path d={digit.d} fill="currentColor" filter={`url(#${gid}-grain)`} />
     </svg>
   </span>
   <span class="label" aria-hidden="true">
-    <b>{words.map((w, i) => (<>{i > 0 && <br />}{w}</>))}</b>
+    <b class="words">
+      {words.map((w) => (
+        <svg class="word" viewBox={w.viewBox} style={`--cols:${w.cols}`}><path d={w.d} fill="currentColor" /></svg>
+      ))}
+    </b>
     <small>{column.subtitle}</small>
     {!column.open && <small class="soon pixel">coming soon</small>}
   </span>
