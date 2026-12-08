@@ -15,7 +15,8 @@ import '../styles/home.css';
     <div class="rain" aria-hidden="true"></div>
   </main>
 
-  {columns.map((column, index) => <ColumnDialog column={column} index={index} />)}
+  {/* 只有开放的栏目才有弹层；以后在 site.ts 里把栏目改成 open: true，弹层会自动生成 */}
+  {columns.map((column, index) => column.open && <ColumnDialog column={column} index={index} />)}
 </BaseLayout>
 
 <script>

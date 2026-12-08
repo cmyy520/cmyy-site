@@ -149,6 +149,16 @@
 .strip.tbc .label b { display: block; color: #9a9690; font-size: 16px; line-height: 1.5; text-shadow: none; }
 .strip.tbc .label b::after { display: none; }
 .strip.tbc:hover .label b, .strip.tbc:focus-visible .label b { color: #c9b6a4; }
+/* 未开放的栏目点了不弹窗：悬停、聚焦（手机上是点一下）时显示一行 coming soon */
+.strip.tbc { cursor: default; }
+.strip.tbc .label small:empty { display: none; }
+.strip .label .soon {
+  min-height: 0; margin-top: 8px;
+  font-size: 12px; line-height: 1.5;
+  color: var(--accent);
+  opacity: 0; transition: opacity .3s;
+}
+.strip.tbc:hover .soon, .strip.tbc:focus .soon { opacity: .9; }
 
 /* 细雨丝，只在长条区域 */
 .rain {

@@ -1,7 +1,7 @@
 ---
 /**
  * 首页右侧的一条竖长条。整条是一个按钮，点击打开对应栏目的弹层。
- * 单号数字靠上、双号数字靠下；未开放的栏目显示为灰色。
+ * 单号数字靠上、双号数字靠下；未开放的栏目显示为灰色，点了不弹窗，悬停或聚焦时显示 coming soon。
  */
 import type { Column } from '../data/site';
 
@@ -16,11 +16,13 @@ const words = column.name.split(' ');
 const label = `${num} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
 const gid = `num-${index}`;
 ---
+{/* 未开放的栏目点了不弹窗：不带 data-open-dialog，标为不可用（读屏会念出"不可用"），悬停时显示 coming soon */}
 <button
   type="button"
   class:list={['strip', position, { tbc: !column.open }]}
-  data-open-dialog={`dialog-${column.id}`}
-  aria-haspopup="dialog"
+  data-open-dialog={column.open ? `dialog-${column.id}` : undefined}
+  aria-haspopup={column.open ? 'dialog' : undefined}
+  aria-disabled={column.open ? undefined : 'true'}
   aria-label={label}
 >
   <span class="shapes" aria-hidden="true"></span>
@@ -53,5 +55,6 @@ const gid = `num-${index}`;
   <span class="label" aria-hidden="true">
     <b>{words.map((w, i) => (<>{i > 0 && <br />}{w}</>))}</b>
     <small>{column.subtitle}</small>
+    {!column.open && <small class="soon pixel">coming soon</small>}
   </span>
 </button>
