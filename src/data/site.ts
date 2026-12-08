@@ -13,6 +13,15 @@ export const site = {
     words: { src: '/images/brand/words.webp', alt: 'silent afterglow raindrop', width: 352, height: 261 },
     name: { src: '/images/brand/zh.webp', alt: '陈末忆雨展示页', width: 452, height: 68 },
   },
+  /**
+   * 首页左栏底部的短诗：每段一组，每行一个字符串，句中用全角空格「　」。
+   * 改了字以后运行 npm run fonts，重新生成诗专用的宋体子集，否则新字会退回系统字体。
+   */
+  poem: [
+    ['雨停了　积水里还映着一点晚霞', '很浅　却迟迟不肯散去'],
+    ['我把喜欢的事　写过的字', '都放在这里'],
+    ['挑一份　随便看看', '不必急　慢慢翻'],
+  ],
 };
 
 export interface DialogRow {

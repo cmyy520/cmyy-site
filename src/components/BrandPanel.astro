@@ -1,5 +1,5 @@
 ---
-/** 首页左栏：CMYY / silent afterglow raindrop / 陈末忆雨展示页，从上到下竖排 */
+/** 首页左栏：上面是 CMYY / silent afterglow raindrop / 陈末忆雨展示页三块标识，左栏底部是短诗 */
 import { site } from '../data/site';
 const { mark, words, name } = site.brand;
 ---
@@ -9,5 +9,10 @@ const { mark, words, name } = site.brand;
     <img class="b-cmyy" src={mark.src} alt={mark.alt} width={mark.width} height={mark.height} />
     <img class="b-words" src={words.src} alt={words.alt} width={words.width} height={words.height} />
     <img class="b-zh" src={name.src} alt={name.alt} width={name.width} height={name.height} />
+  </div>
+  <div class="poem">
+    {site.poem.map((stanza) => (
+      <p>{stanza.map((line) => <span>{line}</span>)}</p>
+    ))}
   </div>
 </header>

@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "fonts": "node scripts/subset-pixel-font.mjs"
+    "fonts": "node scripts/subset-pixel-font.mjs && node scripts/subset-poem-font.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

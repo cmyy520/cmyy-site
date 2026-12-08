@@ -20,6 +20,7 @@ import '../styles/home.css';
 
 <script>
   import { fitTitle, preloadTitleFont } from '../lib/dialogTitle';
+  import { closeWithMotion, finishMotion, openWithMotion, resetMotion } from '../lib/dialogMotion';
 
   preloadTitleFont();
 
@@ -29,27 +30,52 @@ import '../styles/home.css';
 
   // 点长条 → 打开对应弹层
   document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((strip) => {
-    strip.addEventListener('click', async () => {
+    strip.addEventListener('click', () => {
       const dialog = document.getElementById(strip.dataset.openDialog!) as HTMLDialogElement | null;
       if (!dialog) return;
       openers.set(dialog, strip);
-      dialog.showModal();
-      await fitTitle(dialog);
+      // 弹层像档案一样从这根长条里抽出来（动效见 lib/dialogMotion.ts）。
+      // 大标题先排好（fitTitle 同步量一次），动画终点才准
+      openWithMotion(dialog, strip, () => void fitTitle(dialog));
     });
   });
 
-  document.querySelectorAll<HTMLDialogElement>('dialog.layer').forEach((dialog) => {
-    // 不管用 Esc、BACK 还是点空白关闭，都会触发 close 事件
-    dialog.addEventListener('close', () => openers.get(dialog)?.focus());
+  const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog.layer')];
+
+  // 动画途中窗口大小变了：起点终点都过时了，直接跳到这一轮的结尾
+  window.addEventListener('resize', () => dialogs.forEach(finishMotion));
+
+  dialogs.forEach((dialog) => {
+    // 先播"收回长条"的动画，播完才真正关闭
+    const close = () => closeWithMotion(dialog, openers.get(dialog));
+    // 弹层真正关闭时（包括浏览器强制关闭）都会触发 close 事件：停掉残留动画，焦点还给长条。
+    // close 事件是排队送达的：如果送达前同一个弹层已经又被打开，就不要动新一轮
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      resetMotion(dialog);
+      openers.get(dialog)?.focus();
+    });
+    // 按 Esc：拦下浏览器的直接关闭，改为播完动画再关。
+    // 浏览器不允许拦（例如短时间内连按 Esc）时，就让它直接关，close 事件里收尾
+    dialog.addEventListener('cancel', (event) => {
+      if (!event.cancelable) return;
+      event.preventDefault();
+      close();
+    });
     // 点 BACK 关闭
-    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
-    // 点弹层空白处关闭（Esc 关闭由浏览器自带）
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', close);
+    // 点弹层空白处关闭
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) close();
     });
     // Tab 只在弹层里的可点击元素之间循环，不跑到浏览器地址栏
     dialog.addEventListener('keydown', (event) => {
       if (event.key !== 'Tab') return;
+      // 动画期间内容不能聚焦（inert），焦点留在弹层本身
+      if (dialog.querySelector<HTMLElement>('.panel')?.inert) {
+        event.preventDefault();
+        return;
+      }
       const items = [...dialog.querySelectorAll<HTMLElement>('a[href], button')];
       if (!items.length) return;
       const at = items.indexOf(document.activeElement as HTMLElement);
