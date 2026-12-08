@@ -57,22 +57,7 @@ const tbc = (id: string): Column => ({
 });
 
 export const columns: Column[] = [
-  {
-    id: 'interests',
-    name: 'Interests',
-    zh: '我的兴趣',
-    subtitle: '',
-    open: true,
-    rows: [emptyRow('headphones'), emptyRow('camera'), emptyRow('gamepad')],
-  },
-  {
-    id: 'blog',
-    name: 'Blog',
-    zh: '博客',
-    subtitle: '',
-    open: true,
-    rows: [emptyRow('page'), emptyRow('page'), emptyRow('page')],
-  },
+  // 顺序就是首页长条的顺序，数字 1、2、3 跟着位置走（2026-12-09 主人把 About me 调到第 1、Interests 调到第 3）
   {
     id: 'about',
     name: 'About me',
@@ -84,6 +69,22 @@ export const columns: Column[] = [
       emptyRow('avatar'),
       emptyRow('avatar'),
     ],
+  },
+  {
+    id: 'blog',
+    name: 'Blog',
+    zh: '博客',
+    subtitle: '',
+    open: true,
+    rows: [emptyRow('page'), emptyRow('page'), emptyRow('page')],
+  },
+  {
+    id: 'interests',
+    name: 'Interests',
+    zh: '我的兴趣',
+    subtitle: '',
+    open: true,
+    rows: [emptyRow('headphones'), emptyRow('camera'), emptyRow('gamepad')],
   },
   tbc('tbc-4'),
   tbc('tbc-5'),
