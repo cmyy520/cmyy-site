@@ -1,0 +1,54 @@
+app_title: CMYY 内容后台
+
+# 本地仓库模式需要一个 Git 后端占位。上线后再配置真实仓库和登录。
+backend:
+  name: github
+  repo: cmyy-local/cmyy-site
+
+media_folder: public/images/blog
+public_folder: /images/blog
+show_preview_links: false
+
+output:
+  omit_empty_optional_fields: true
+  yaml:
+    # 避免 Astro 把没有引号的日期解析成已自动进位的 YAML 时间戳。
+    quote: single
+
+collections:
+  - name: blog
+    label: 博客文章
+    label_singular: 博客文章
+    folder: src/content/blog
+    create: true
+    slug:
+      template: '{{year}}-{{month}}-{{day}}-{{uuid_shorter}}'
+      editable: false
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - name: date
+        label: 日期
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: '{{now}}'
+      - { name: summary, label: 摘要, widget: string, hint: 用一句话介绍这篇文章。 }
+      - { name: cover, label: 封面图, widget: image, required: false }
+      - { name: draft, label: 草稿, widget: boolean, required: false, default: false }
+      - { name: body, label: 正文, widget: markdown }
+
+  - name: about
+    label: 关于页
+    editor:
+      preview: false
+    files:
+      - name: about
+        label: 关于页
+        file: src/data/about.md
+        fields:
+          - { name: title, label: 标题, widget: string }
+          - name: body
+            label: 正文
+            widget: markdown
+            modes: [raw]
+            hint: 请保留颜文字外面那段给读屏软件用的标签。
