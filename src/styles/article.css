@@ -67,7 +67,8 @@
   font-size: 15px; font-weight: 400; line-height: 1.6; letter-spacing: 3px;
   color: var(--accent);
 }
-.gear h2:first-child { margin-top: 0; }
+/* 第一个分区（初烧自白）紧跟大标题：比其他分区近，但和标题下的橘色短线拉开一点，免得短线看起来像属于它 */
+.gear h2:first-child { margin-top: 12px; }
 .gear h2::after { content: ''; flex: 1; height: 1px; background: #2c2a28; }
 
 /* 器材：大字器材名，下面一行灰一点的短评 */
