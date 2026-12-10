@@ -1,0 +1,30 @@
+---
+/**
+ * 兴趣 · 耳机页。正文在 src/data/headphones.md，改文字、加耳机只需要改那个文件。
+ * 「### 器材名：短评」由 src/lib/gearHeadings.ts 拆成两层显示。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { compiledContent, frontmatter } from '../../data/headphones.md';
+import { splitGearHeadings } from '../../lib/gearHeadings';
+import '@fontsource/noto-serif-sc/400.css';
+import '../../styles/article.css';
+
+const body = splitGearHeadings(await compiledContent());
+---
+<BaseLayout title={`${frontmatter.title} · CMYY`} description="陈末忆雨的耳机：以水月雨为主，主要用来听 ACG。">
+  <main class="article-page">
+    <a class="back-home" href="/">
+      <i aria-hidden="true">‹</i><span class="pixel">BACK</span><span class="visually-hidden">回到首页</span>
+    </a>
+
+    <article class="essay">
+      <header class="essay-head">
+        <p class="kicker" aria-hidden="true">CMYY.LOG : COLUMN 03 /// INTERESTS</p>
+        <h1>{frontmatter.title}</h1>
+      </header>
+      <div class="prose gear">
+        <Fragment set:html={body} />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

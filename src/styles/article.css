@@ -1,4 +1,4 @@
-/* ===== 文章类页面（目前只有"关于我"）：长中文阅读版式 ===== */
+/* ===== 文章类页面（关于我、耳机页）：长中文阅读版式 ===== */
 
 .article-page {
   position: relative;
@@ -58,8 +58,47 @@
 /* 颜表情不能在中间断行 */
 .prose .kaomoji { white-space: nowrap; letter-spacing: 0; }
 
+/* ===== 耳机页（.prose.gear）：分区标题、器材标题、提醒框 ===== */
+
+/* 分区：「头戴式耳机」「入耳式耳机」。橘色小字 + 一条延伸到右边的细线 */
+.gear h2 {
+  display: flex; align-items: center; gap: 14px;
+  margin: 72px 0 8px;
+  font-size: 15px; font-weight: 400; line-height: 1.6; letter-spacing: 3px;
+  color: var(--accent);
+}
+.gear h2:first-child { margin-top: 0; }
+.gear h2::after { content: ''; flex: 1; height: 1px; background: #2c2a28; }
+
+/* 器材：大字器材名，下面一行灰一点的短评 */
+.gear h3 { margin: 28px 0 22px; font-weight: 400; }
+.gear .gear-name {
+  display: block;
+  font-size: 23px; line-height: 1.5; letter-spacing: 1px; color: #fff3e6;
+}
+.gear .gear-take {
+  display: block; margin-top: 6px;
+  font-size: 15px; line-height: 1.8; letter-spacing: .5px; color: #a9a29a;
+}
+
+/* 提醒：左边一道橘线，像档案上的批注 */
+.gear .caution {
+  margin: -.2em 0 1.6em;
+  padding: 12px 18px 14px;
+  font-size: 14px; line-height: 1.9; color: #c8c2bb;
+  background: rgba(255, 138, 54, .05);
+  border-left: 3px solid var(--accent);
+}
+.gear .caution::before {
+  content: 'NOTE'; display: block; margin-bottom: 2px;
+  font: 14px/1.4 var(--font-pixel); letter-spacing: 3px; color: var(--accent);
+}
+
 @media (max-width: 700px) {
   .article-page { padding: 24px 20px 72px; }
+  .gear h2 { margin-top: 56px; }
+  .gear .gear-name { font-size: 20px; }
+  .gear .gear-take { font-size: 14px; }
   .essay { margin-top: 48px; }
   .kicker { font-size: 12px; }
   .essay h1 { font-size: 24px; }

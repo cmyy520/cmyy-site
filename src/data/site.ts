@@ -84,7 +84,11 @@ export const columns: Column[] = [
     zh: '我的兴趣',
     subtitle: '',
     open: true,
-    rows: [emptyRow('headphones'), emptyRow('camera'), emptyRow('gamepad')],
+    rows: [
+      { icon: 'headphones', text: '玩的是 HiFi 还是二次元？', href: '/interests/headphones/' },
+      emptyRow('camera'),
+      emptyRow('gamepad'),
+    ],
   },
   tbc('tbc-4'),
   tbc('tbc-5'),
