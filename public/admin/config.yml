@@ -52,3 +52,72 @@ collections:
             widget: markdown
             modes: [raw]
             hint: 请保留颜文字外面那段给读屏软件用的标签。
+
+  - name: headphones
+    label: 耳机页
+    editor:
+      preview: false
+    files:
+      - name: headphones
+        label: 耳机页
+        file: src/data/headphones.json
+        fields:
+          - name: title
+            label: 页面标题
+            widget: string
+            hint: 显示在耳机页最上方，首页入口的文字需单独修改。
+          - name: introTitle
+            label: 开篇小标题
+            widget: string
+            hint: 例如「初烧自白」，直接写标题即可。
+          - name: intro
+            label: 开篇正文
+            widget: text
+            hint: '段落之间空一行。请保留颜文字和外面的 `<span …>`、`</span>`，读屏软件会念出「俏皮地笑」。'
+          - name: sections
+            label: 分区
+            widget: list
+            min: 1
+            collapsed: auto
+            summary: '{{fields.heading}}'
+            hint: 按页面顺序排列，至少保留一个分区。
+            fields:
+              - name: heading
+                label: 分区标题
+                widget: string
+                hint: 例如「头戴式耳机」，不用加井号。
+              - name: items
+                label: 耳机
+                widget: list
+                min: 1
+                collapsed: auto
+                summary: '{{fields.name}}'
+                hint: 每个分区至少放一副耳机，可添加、删除或调整顺序。
+                fields:
+                  - name: name
+                    label: 器材名
+                    widget: string
+                    hint: 只填品牌和型号，例如「水月雨 Para 2（乐园 2）」。
+                  - name: take
+                    label: 一句话短评
+                    widget: string
+                    hint: 显示在器材名下方，直接写感受，不用加冒号。
+                  - name: paragraphs
+                    label: 正文
+                    label_singular: 段落
+                    widget: list
+                    min: 1
+                    hint: 每段单独添加。要在中间插入提醒，新增一段并移到想放的位置。
+                    fields:
+                      - name: kind
+                        label: 段落类型
+                        widget: select
+                        default: normal
+                        options:
+                          - { label: 普通正文, value: normal }
+                          - { label: 提醒框, value: caution }
+                        hint: 选「提醒框」会自动加上橘线和 NOTE 标记。
+                      - name: text
+                        label: 段落内容
+                        widget: text
+                        hint: 填一段纯文字即可。另起一段请再添加段落。
