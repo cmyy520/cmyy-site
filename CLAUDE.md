@@ -4,11 +4,12 @@
 
 ### Codex（GPT）
 - 用插件的 companion 脚本派任务，指定模型和强度：
-  `node "<插件目录>/scripts/codex-companion.mjs" task --fresh --model gpt-6.2-sol --effort xhigh "任务说明"`
+  `node "<插件目录>/scripts/codex-companion.mjs" task --fresh --model gpt-6.3-astra --effort high "任务说明"`
+  - 默认用 `high`；任务明确简单、范围小且求快时，把 `--effort` 换成 `medium`。什么时候用哪档以 `AGENTS.md` 为准。
   - 只审查不改代码：不加 `--write`。写后端代码：加 `--write`，并在任务说明里写明要在哪个 `codex/` 分支上工作。
   - 运行时间长，放到后台运行，完成后再读结果。
 - 审查不要用 `/codex:review`：它不能指定模型和强度，只会用 Codex 设置里的默认值。
-- 主人的 Codex 个人设置会让它先建议模型、等确认。所以任务说明开头要写明"主人已选定 gpt-6.2-sol + xhigh，直接开始，不要停下来确认模型"。
+- 主人的 Codex 个人设置会让它先建议模型、等确认。所以任务说明开头要写明"主人已选定 gpt-6.3-astra + high，直接开始，不要停下来确认模型"（用 `medium` 时把这里的档位一起改掉）。
 - Codex 看不到对话，必要背景写进任务说明。不要开启 review gate，不要为小改动频繁调用。
 
 ### Gemini（Antigravity CLI）
