@@ -4,12 +4,16 @@ import BrandPanel from '../components/BrandPanel.astro';
 import ColumnStrip from '../components/ColumnStrip.astro';
 import ColumnDialog from '../components/ColumnDialog.astro';
 import { columns } from '../data/site';
+import { labelMetrics } from '../lib/pixelWords';
 import '../styles/home.css';
+
+// 六条长条的像素单词统一按最宽的单词、最多的行数定大小（home.css 里的 --cell、--label-h 会用到）
+const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
 ---
 <BaseLayout>
   <main class="stage">
     <BrandPanel />
-    <nav class="strips" aria-label="栏目">
+    <nav class="strips" aria-label="栏目" style={`--word-max:${maxCols};--word-lines:${maxLines}`}>
       {columns.map((column, index) => <ColumnStrip column={column} index={index} />)}
     </nav>
     <div class="rain" aria-hidden="true"></div>

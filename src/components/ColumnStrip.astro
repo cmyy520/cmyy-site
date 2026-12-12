@@ -5,7 +5,7 @@
  */
 import type { Column } from '../data/site';
 import { brushDigit, BRUSH_DIGIT_RATIO } from '../lib/brushDigits';
-import { pixelWord } from '../lib/pixelWords';
+import { pixelLabel } from '../lib/pixelWords';
 
 interface Props {
   column: Column;
@@ -16,8 +16,9 @@ const { column, index } = Astro.props;
 const num = String(index + 1);
 const digit = brushDigit(index + 1);
 const position = index % 2 === 0 ? 'up' : 'down';
-// 栏目名字按单词画成像素图案（见 lib/pixelWords.ts），每个单词一个 SVG，电脑上一词一行、手机上排成一行
-const words = column.name.split(' ').map(pixelWord);
+// 栏目名字按单词画成像素图案（见 lib/pixelWords.ts），每个单词一个 SVG，电脑上一词一行、手机上排成一行。
+// 名字里有像素字库没有的字（比如中文）时，整条改用普通文字
+const nameLabel = pixelLabel(column.name);
 const label = `${num} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
 const gid = `num-${index}`;
 ---
@@ -48,9 +49,11 @@ const gid = `num-${index}`;
   </span>
   <span class="label" aria-hidden="true">
     <b class="words">
-      {words.map((w) => (
-        <svg class="word" viewBox={w.viewBox} style={`--cols:${w.cols}`}><path d={w.d} fill="currentColor" /></svg>
-      ))}
+      {nameLabel.kind === 'pixel'
+        ? nameLabel.words.map((w) => (
+          <svg class="word" viewBox={w.viewBox} style={`--cols:${w.cols}`}><path d={w.d} fill="currentColor" /></svg>
+        ))
+        : <span class="word-text">{nameLabel.text}</span>}
     </b>
     <small>{column.subtitle}</small>
     {!column.open && <small class="soon pixel">coming soon</small>}
