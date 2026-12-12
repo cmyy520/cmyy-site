@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pruneBlogImages } from './blog-images.mjs';
 
 // 用 Astro 自己依赖的 Vite 打包 npm 入口，连同按需加载的语言文件一起留在本地。
 const requireFromAstro = createRequire(import.meta.resolve('astro'));
@@ -70,8 +71,12 @@ export const cms = {
         },
       });
     },
-    'astro:build:done': async ({ dir }) => {
+    'astro:build:done': async ({ dir, logger }) => {
       await bundleCms(new URL('admin/cms/', dir));
+      const { kept, unpublished } = await pruneBlogImages(fileURLToPath(dir));
+      const names = unpublished.slice(0, 5).join('、');
+      const details = names ? `（${names}${unpublished.length > 5 ? ' 等' : ''}）` : '';
+      logger.info(`草稿图片检查：保留 ${kept.length} 张，未发布 ${unpublished.length} 张${details}`);
     },
   },
 };

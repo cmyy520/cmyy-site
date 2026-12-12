@@ -33,8 +33,8 @@ collections:
         format: YYYY-MM-DD
         default: '{{now}}'
       - { name: summary, label: 摘要, widget: string, hint: 用一句话介绍这篇文章。 }
-      - { name: cover, label: 封面图, widget: image, required: false }
-      - { name: draft, label: 草稿, widget: boolean, required: false, default: false }
+      - { name: cover, label: 封面图, widget: image, required: false, hint: 封面图只有被公开页面使用时才会随网站发布。 }
+      - { name: draft, label: 草稿, widget: boolean, required: false, default: false, hint: 仅在草稿里使用的图片不会随网站发布。 }
       - { name: body, label: 正文, widget: markdown }
 
   - name: about
