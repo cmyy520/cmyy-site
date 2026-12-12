@@ -282,11 +282,11 @@
 - 协作经验：这次 Codex 在单独的 git worktree 里工作，`node_modules` 用目录链接指向主目录，Codex 沙盒写不了链接另一头的 Vite 缓存，`npm run build` 报 `EPERM`。以后派需要构建的任务，要么在 worktree 里单独 `npm ci`，要么直接在主目录的新分支上做。
 
 ### 整站代码审查（2026-12-13，Codex gpt-6.3-astra high，只读，审查 main@a64604f）
-结论：无严重问题，5 个一般、6 个小问题，**均未修**。Claude 抽查了 2、4、5、10，代码确如所述。
+结论：无严重问题，5 个一般、6 个小问题。1、2、3 已修（2026-12-13，见下文「审查第 1–3 条修复」），10 已不存在，其余未修。Claude 抽查了 2、4、5、10，代码确如所述。
 - 一般
-  1. 草稿文章上传的图片在 `public/images/blog/`，会随正式网站发布，知道地址就能看到（`public/admin/config.yml:8-9`、`src/lib/blog.ts`）。目前目录为空。建议构建时只发布已公开文章引用的图片，或草稿素材另放。Codex 建议由它处理。
-  2. 鼠标悬停一条、键盘焦点在另一条时，两条同时变宽，Interests 单词右侧被裁掉几像素（`src/styles/home.css` 的 `:hover` 和 `:focus-visible` 各自生效）。建议任何时刻只让一条变宽。
-  3. 像素字库只有现有栏目用到的字母，按 README 把栏目改成 `Photos` 会因缺字母「P」构建失败；超过 41 格的名字会被裁（`src/lib/pixelWords.ts`）。建议补齐字母并给出普通文字后备。
+  1. **已修**。草稿文章上传的图片在 `public/images/blog/`，会随正式网站发布，知道地址就能看到（`public/admin/config.yml:8-9`、`src/lib/blog.ts`）。目前目录为空。建议构建时只发布已公开文章引用的图片，或草稿素材另放。Codex 建议由它处理。
+  2. **已修**。鼠标悬停一条、键盘焦点在另一条时，两条同时变宽，Interests 单词右侧被裁掉几像素（`src/styles/home.css` 的 `:hover` 和 `:focus-visible` 各自生效）。建议任何时刻只让一条变宽。
+  3. **已修**。像素字库只有现有栏目用到的字母，按 README 把栏目改成 `Photos` 会因缺字母「P」构建失败；超过 41 格的名字会被裁（`src/lib/pixelWords.ts`）。建议补齐字母并给出普通文字后备。
   4. 弹层打开动画期间整块面板 `inert`，入口已显示后还有约 90ms 点不了，点击可能落到外层被当成点空白而关闭（`src/lib/dialogMotion.ts`）。推测，待实机确认。
   5. 文章正文没有 `img { max-width: 100% }`，关于页 / 耳机页放大图会在手机上横向溢出（`src/styles/article.css`）。
 - 小问题
@@ -298,10 +298,21 @@
   11. 正式构建的 `dist/admin/` 缺少 Sveltia CMS 的 MIT 授权声明，上线前处理（或不发布后台）。
 - Codex 建议最先修：1（Codex）、2 和 3（Claude）。
 
+### 审查第 1–3 条修复（2026-12-13，分支 `codex/draft-images`、`fix/strips-pixel-words`）
+- 第 1 条（Codex 实现，gpt-6.3-astra high；Claude 检查并复测）：`scripts/blog-images.mjs` 在 `astro:build:done` 里扫描 dist 中的公开文本产物（HTML/CSS/JS/XML/JSON/SVG 等，排除 `dist/admin/`），`dist/images/blog/` 里没被引用的图片删掉、空目录清掉；`public/` 原图不动；只允许处理本站 `dist/`。能识别 srcset、?query、#hash、URL 编码、HTML 实体、子目录。构建日志：「草稿图片检查：保留 N 张，未发布 M 张」。后台草稿开关、封面图加了提示。
+  - 限制：JS 运行时拼接的图片地址识别不到（博客页要输出完整路径）；文本里出现完整地址的图会被保留（宁可保留不误删）；部署时要同步删除线上旧版本里已不再发布的图片。
+  - 复测：临时放「公开 图.svg」（关于页用 URL 编码引用）和 `draft-only.svg`，构建后前者保留、后者不发布，原图都在；之后已还原。
+- 第 2 条（Claude）：`home.css` 加 `.strips:has(> .strip:focus-visible) > .strip:hover:not(:focus-visible) { flex-grow: 1 }`，键盘选中优先，任何时候只有一条变宽；不支持 `:has` 的浏览器退回原效果。
+  - 复测 1280×800：鼠标停 About me + Tab 到 Blog，只有 Blog 变宽，Interests 右侧余 7px（修前 −2.7px）；只用鼠标时照常变宽。
+  - 已知：用 Esc 关弹层后，焦点回到长条时浏览器可能显示键盘焦点，此时鼠标悬停别的长条暂不变宽，点一下别处即恢复。
+- 第 3 条（Claude）：`pixelWords.ts` 补齐 A–Z、a–z、0–9 和 `- . ' !`（共 66 个字形，脚本检查行宽全部一致）；新增 `pixelLabel()`，有字库没有的字时整条改用普通文字（`.word-text`）并在构建时 `console.warn`；新增 `labelMetrics()`，`index.astro` 把最宽单词格数和最多行数写成 `.strips` 上的 `--word-max`、`--word-lines`，`home.css` 的 `--cell`、`--label-h` 改用这两个变量（现有栏目算出来仍是 41 和 3，显示不变）；手机上单词间允许折行。
+  - 复测：临时改成 `Photography` 和「摄影 日记」，1280 宽和手机 375 宽都不裁切、无横向滚动，之后已改回。
+- 协作经验：这次给 Codex 的 worktree 单独 `npm ci`，它自己跑通了 `npm run build`。
+
 ### 下一步建议
 "同步 claude.ai 草稿 v11–v14"一节的待办 1–3 已完成并合并到 main（2026-12-08）；可选项 a、b 已完成并合并到 main（2026-12-09）；首页数字改为像素书法、标签改像素单词已提交（2026-12-09，分支 `feat/brush-pixel-digits`）；"六条等宽 + 悬停变宽"已完成（分支 `feat/strip-hover-widen`，基于前者，待主人同意后提交合并）。
 弹层审查问题已修复，关于页已完成（2026-12-08）。接下来继续填首页空白（主人定每个弹层三行通向哪里 → Gemini 起草副标题和文字 → 主人挑选 → Claude 放进 `site.ts`），然后进入第二阶段：相册列表 + 照片浏览 + PhotoSwipe 大图查看。开始前先确认：弹层里 Interests 的三行（耳机/相机/手柄）分别链接到哪里，相册页是否就是"相机"那一行的入口。
 
 博客展示页接入时，列表和文章路由共用 `getPublishedPosts()`，让草稿不出现在公开页面。
 
-2026-12-13：耳机页后台进阶版已合并到本地 main，等主人在 Chrome 里实测后再推送。整站审查的 11 个问题待主人决定先修哪些（Codex 建议先修 1、2、3）。
+2026-12-13：耳机页后台进阶版、审查第 1–3 条修复已合并到本地 main，等主人一起实测后再推送。审查剩余问题（4–9、11）待主人决定。
