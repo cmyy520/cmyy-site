@@ -8,10 +8,10 @@ import subsetFont from 'subset-font';
 const SOURCE = new URL('../node_modules/@fontpkg/fusion-pixel/fusion-pixel.ttf', import.meta.url);
 const OUTPUT = new URL('../public/fonts/fusion-pixel-subset.woff2', import.meta.url);
 
-// 所有可见 ASCII 字符 + 少量符号
+// 所有可见 ASCII 字符 + 少量符号和左栏中文标识
 let ascii = '';
 for (let c = 0x20; c <= 0x7e; c++) ascii += String.fromCharCode(c);
-const EXTRA_CHARS = '·…‹›←→↗';
+const EXTRA_CHARS = '·…‹›←→↗陈末忆雨展示页';
 
 const source = await readFile(SOURCE);
 const subset = await subsetFont(source, ascii + EXTRA_CHARS, { targetFormat: 'woff2' });

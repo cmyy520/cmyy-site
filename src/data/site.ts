@@ -10,11 +10,10 @@ import headphonesPage from './headphones.json';
 export const site = {
   title: 'CMYY · 陈末忆雨',
   description: '陈末忆雨的个人网站：照片、兴趣和随手写的东西。',
-  /** 左栏标识的三块图片（放在 public/images/brand/） */
+  /** 左栏标识：英文每个单词一行，中文使用像素字体子集 */
   brand: {
-    mark: { src: '/images/brand/cmyy.webp', alt: 'CMYY', width: 659, height: 321 },
-    words: { src: '/images/brand/words.webp', alt: 'silent afterglow raindrop', width: 352, height: 261 },
-    name: { src: '/images/brand/zh.webp', alt: '陈末忆雨展示页', width: 452, height: 68 },
+    words: ['silent', 'afterglow', 'raindrop'],
+    name: '陈末忆雨展示页',
   },
   /**
    * 首页左栏底部的短诗：每段一组，每行一个字符串，句中用全角空格「　」。

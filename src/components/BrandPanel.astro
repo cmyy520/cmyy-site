@@ -1,14 +1,33 @@
 ---
 /** 首页左栏：上面是 CMYY / silent afterglow raindrop / 陈末忆雨展示页三块标识，左栏底部是短诗 */
 import { site } from '../data/site';
-const { mark, words, name } = site.brand;
+import { pixelLogo } from '../lib/pixelLogo';
+import { pixelWord } from '../lib/pixelWords';
+
+const { face, reflection } = pixelLogo();
+const { words, name } = site.brand;
 ---
 <header class="hero">
-  <h1 class="visually-hidden">CMYY · 陈末忆雨展示页</h1>
-  <div class="brand-stack">
-    <img class="b-cmyy" src={mark.src} alt={mark.alt} width={mark.width} height={mark.height} />
-    <img class="b-words" src={words.src} alt={words.alt} width={words.width} height={words.height} />
-    <img class="b-zh" src={name.src} alt={name.alt} width={name.width} height={name.height} />
+  <h1 class="visually-hidden">CMYY · {name}</h1>
+  <div class="brand-stack" aria-hidden="true">
+    <svg class="b-cmyy" viewBox="0 0 42 23" shape-rendering="crispEdges">
+      <defs><path id="brand-face" d={face} /></defs>
+      <use href="#brand-face" transform="translate(1 1)" fill="#161c28" />
+      <path d={reflection[0]} fill="#2b3547" />
+      <path d={reflection[1]} fill="#232c3b" />
+      <path d={reflection[2]} fill="#5e3b22" />
+      <use href="#brand-face" fill="#8ea2c0" />
+    </svg>
+    <div class="b-words">
+      {words.map(pixelWord).map(({ cols, rows, d }, i) => (
+        <svg viewBox={`0 0 ${cols + 1} ${rows + 1}`} style={`--cols:${cols + 1}`} shape-rendering="crispEdges">
+          <defs><path id={`brand-word-${i}`} d={d} /></defs>
+          <use href={`#brand-word-${i}`} transform="translate(1 1)" fill="#101317" />
+          <use href={`#brand-word-${i}`} fill="#6b7c93" />
+        </svg>
+      ))}
+    </div>
+    <div class="b-zh pixel">{name}</div>
   </div>
   <div class="poem">
     {site.poem.map((stanza) => (
