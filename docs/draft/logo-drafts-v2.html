@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>左栏标识初稿 v2：配色 · CMYY</title>
+<style>
+  /* 只是对比用的初稿页，不进网站。直接用浏览器打开。 */
+  @font-face { font-family: 'Fusion Pixel'; src: url(data:font/woff2;base64,d09GMgABAAAAAAM8AAoAAAAAB2gAAALyAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAZAqITIZ5CxIAATYCJAMSBCAFgWYHIBvOBVGUzMETsi8TuE0VPusFHEeoLWO12U2fPREukcYIvB88/u9X3sBQXv4soiQqgeupIgalyhKlqh7j1g/n3ivpP4T4RFWNwM6xo7yRHjv0vaGacs0U5ZSs702vAQJ0JCemYVo7fWEaKyTsqlP+n7VZwT/XLgFNPPIIhZQp7c7/oZZEbUt7q1vJewtVpaYlX2QXvTsu6rNi/jlhKnA8fRPkez3h3PEusg5+rINATAMFjHY/QzjpHMLuULLFX+A37c3evTf8b7S+7Y9fX3f5Pk8njk/JueTdzZ2QKxD6iYacv5MENZo0aNH0zDace93ZjtC4CZE1996uUan+XDUfFuIkyFN+Vd599VtJQoLLleQxHn2rQBQYDLW8xkKj8Vq66fVUrKxL83IhAsw3isZVenPXN0UL4caKPBl+eAiN56TQBVTMxokwfodUkvKW7s5PVbWFJTddJD2l1FJe6oGyBZ6K5FfkwRwqVavltABlKxrL2HFbqSHF8qzFPz50iYcSa92RlL6rtetRS4exxs2i8abD5GFtLVWStz/xyBbGkLLbGak9gEiAobMeDJplGuC4QWBjznnvjk2t7DhBzowEccvCcGimlmRBzn6Z7nWaXH1UAXgbPqMjl7aCoio6bEevUGbN+rIQ9YoCRRloQpu5qSWE5HBmqIGiMEQibAICLA1aeHhEnvbbszAAlEQCj7BwK2HgLg0OsqOg7foc9ENLsQXOQteCOE9z4aFx7NIuTZdZBMOZgXCUBvOkmqNY7RbQ+UdJWPEFW4tiDRq2DQIH5wpDbQvG5Krp/AC8Aw2KHYZW9R/0BNJ6ggG8iIiIEvqXj9f+s93O3B+raf6PCP4/Xoe7bEzVf2ZNDUMXRK2DLECjCTAAlBzNJNni2LYX0JRp2n+Gkr1V5wCGeAth2KfSrrR5Yjd22HbSh+01us1gPXoa9vGcp9zmIQ9YdEhrvuI69wz3I1znJs/XL/OENSvW6MVssmLzktN3ukeHjm7hO31+IwMA) format('woff2'); }
+  :root { --accent: #ff8a36; --strip-warm: #8e4b22; --cream: #f4ebdf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1a1a1a; color: #ddd8d2; font: 15px/1.7 system-ui, sans-serif; }
+  header { background: #111; border-bottom: 1px solid #333; padding: 14px 20px; }
+  header h1 { margin: 0 0 4px; font-size: 18px; }
+  header p { margin: 0; color: #aaa; font-size: 13px; max-width: 900px; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin-top: 10px; font-size: 14px; }
+  .ctrl input[type=range] { width: 260px; accent-color: var(--accent); }
+  .ctrl b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  main { display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 20px 60px; }
+  .card { flex: none; }
+  .card h2 { margin: 0 0 2px; font-size: 16px; color: #fff; }
+  .card .note { margin: 0 0 10px; max-width: 560px; font-size: 13px; color: #aaa; }
+  .shot { display: flex; outline: 1px solid #333; }
+  .hero {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    background: #0b0b0b; padding: calc(var(--h) * .12 - 14px) 7% calc(var(--h) * .07);
+  }
+  .stack { display: flex; flex-direction: column; align-items: flex-start; }
+  .stack svg { display: block; shape-rendering: crispEdges; }
+  .zh-pixel { font-family: 'Fusion Pixel', monospace; letter-spacing: .08em; white-space: nowrap; -webkit-font-smoothing: none; }
+  .poem { font: 400 var(--poem-fs)/2 'Noto Serif SC', 'Songti SC', 'SimSun', serif; letter-spacing: .08em; color: #c8c2bb; padding-left: 1.6%; }
+  .poem p { margin: 0; } .poem p + p { margin-top: 1em; }
+  .strip { position: relative; background: var(--strip-warm); border-left: 2px solid rgba(0,0,0,.35); box-shadow: inset 0 -3px 0 rgba(255,138,54,.75); }
+  .strip svg { position: absolute; left: 6px; top: 30%; shape-rendering: crispEdges; filter: drop-shadow(2px 2px 0 rgba(40,16,4,.45)); }
+  .strip i { position: absolute; left: 6px; width: 24px; height: 3px; background: var(--accent); }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; font-size: 12px; border: 1px solid #555; color: #bbb; vertical-align: 2px; }
+  .tag.rec { border-color: var(--accent); color: var(--accent); }
+  .swatch { display: inline-block; width: 12px; height: 12px; margin: 0 2px -1px 0; outline: 1px solid #444; }
+</style>
+</head>
+<body>
+<header>
+  <h1>左栏标识初稿 v2：方向 C 的五种配色</h1>
+  <p>字形都是 v1 里的方向 C（和长条同一套像素格子），只换颜色。第一张是 v1 的奶油白作参照。拖滑块模拟窗口宽高；每张图右边是一条首页长条，卡片里都是真实像素。</p>
+  <div class="ctrl">
+    <label>窗口宽 <input id="vw" type="range" min="1024" max="2560" step="1" value="1280"> <b id="vwv"></b>px</label>
+    <label>窗口高 <input id="vh" type="range" min="600" max="1200" step="1" value="800"> <b id="vhv"></b>px</label>
+  </div>
+</header>
+<main id="cards"></main>
+
+<script>
+// ---------- 像素字形 ----------
+const SMALL = {
+  a: ['....','....','.##.','...#','.###','#..#','.###'],
+  b: ['#...','#...','###.','#..#','#..#','#..#','###.'],
+  d: ['...#','...#','.###','#..#','#..#','#..#','.###'],
+  e: ['....','....','.##.','#..#','####','#...','.###'],
+  f: ['.##','#..','###','#..','#..','#..','#..'],
+  g: ['....','....','.###','#..#','#..#','#..#','.###','...#','###.'],
+  i: ['#','.','#','#','#','#','#'],
+  l: ['#.','#.','#.','#.','#.','#.','.#'],
+  n: ['....','....','###.','#..#','#..#','#..#','#..#'],
+  o: ['....','....','.##.','#..#','#..#','#..#','.##.'],
+  p: ['....','....','###.','#..#','#..#','#..#','###.','#...','#...'],
+  r: ['....','....','#.##','##..','#...','#...','#...'],
+  s: ['....','....','.###','#...','.##.','...#','###.'],
+  t: ['...','#..','###','#..','#..','#..','.##'],
+  u: ['....','....','#..#','#..#','#..#','#..#','.###'],
+  w: ['.....','.....','#...#','#...#','#.#.#','#.#.#','.#.#.'],
+  A: ['.###.','#...#','#...#','#####','#...#','#...#','#...#'],
+};
+const BIG = {
+  C: ['..#######','.########','####...##','###......','###......','###......','###......','###......','####...##','.########','..#######'],
+  M: ['###.....###','####...####','#####.#####','###.###.###','###..#..###','###.....###','###.....###','###.....###','###.....###','###.....###','###.....###'],
+  Y: ['###...###','###...###','###...###','.###.###.','..#####..','...###...','...###...','...###...','...###...','...###...','...###...'],
+};
+const BIG_LAYOUT = [['C', 0], ['M', 2], ['Y', 0], ['Y', 3]];   // [字母, 往下错开几格]
+const BIG_H = 11, BIG_ROWS = 14;
+
+/** 拼字：每格记下属于第几个字母（-1 是空）、在字母里的第几行第几列 */
+function compose(parts, rows) {
+  const width = parts.reduce((w, [g], i) => w + g[0].length + (i ? 1 : 0), 0);
+  const grid = Array.from({ length: rows }, () => Array.from({ length: width }, () => null));
+  let x = 0;
+  parts.forEach(([g, dy], li) => {
+    if (li) x++;
+    g.forEach((line, y) => [...line].forEach((c, dx) => {
+      if (c === '#') grid[y + dy][x + dx] = { li, ly: y, lx: dx, w: g[0].length };
+    }));
+    x += g[0].length;
+  });
+  return grid;
+}
+const bigGrid = compose(BIG_LAYOUT.map(([ch, dy]) => [BIG[ch], dy]), BIG_ROWS);
+const wordGrid = (w) => compose([...w].map((ch) => [SMALL[ch], 0]), 9);
+
+/** 倒影：每个字母最下面几行上下翻转，画在字母底下，越往下越稀疏（像素点阵淡出） */
+function reflectionCells() {
+  const cells = [];
+  let x = 0;
+  BIG_LAYOUT.forEach(([ch, dy], li) => {
+    const g = BIG[ch];
+    if (li) x++;
+    for (let k = 0; k < 7; k++) {
+      const src = g[BIG_H - 1 - k], y = dy + BIG_H + 1 + k;
+      [...src].forEach((c, dx) => {
+        if (c !== '#') return;
+        const X = x + dx;
+        const keep = k < 1 || (k < 3 ? (X + y) % 2 === 0 : (X + y) % 4 === 0);
+        if (keep) cells.push([X, y, k]);
+      });
+    }
+    x += g[0].length;
+  });
+  return cells;
+}
+
+function pathOf(cells) {
+  // cells: [[x, y]]，同一行相邻的合并成长方形
+  const rows = new Map();
+  for (const [x, y] of cells) (rows.get(y) ?? rows.set(y, []).get(y)).push(x);
+  let d = '';
+  for (const [y, xs] of rows) {
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i < xs.length;) {
+      let j = i; while (j + 1 < xs.length && xs[j + 1] === xs[j] + 1) j++;
+      d += `M${xs[i]} ${y}h${j - i + 1}v1h${i - j - 1}z`; i = j + 1;
+    }
+  }
+  return d;
+}
+
+/** 按配色画一块像素图。pal.fill(cell, x, y) 返回颜色；pal.shadow 投影颜色；pal.reflect 倒影颜色（可选） */
+function pixelSvg(grid, cell, pal, extraRows = 0) {
+  const w = grid[0].length + 1, h = grid.length + 1 + extraRows;
+  const groups = new Map();
+  const shadow = [];
+  grid.forEach((row, y) => row.forEach((c, x) => {
+    if (!c) return;
+    shadow.push([x + 1, y + 1]);
+    const color = pal.fill(c, x, y);
+    (groups.get(color) ?? groups.set(color, []).get(color)).push([x, y]);
+  }));
+  let out = pal.shadow ? `<path d="${pathOf(shadow)}" fill="${pal.shadow}"/>` : '';
+  if (pal.reflect && grid === bigGrid) {
+    const cells = reflectionCells();
+    for (const [k, color] of pal.reflect.entries()) {
+      const part = cells.filter(([, , kk]) => (kk < 1 ? 0 : kk < 3 ? 1 : 2) === k);
+      out += `<path d="${pathOf(part)}" fill="${color}"/>`;
+    }
+  }
+  for (const [color, cells] of groups) out += `<path d="${pathOf(cells)}" fill="${color}"/>`;
+  return `<svg width="${w * cell}" height="${h * cell}" viewBox="0 0 ${w} ${h}">${out}</svg>`;
+}
+
+// ---------- 配色 ----------
+const flat = (color) => () => color;
+// 按字母自己的行数分色阶：ly 是格子在字母里的第几行（0 在最上）
+const bands = (stops) => (c) => { for (const [from, color] of stops) if (c.ly >= from) var hit = color; return hit; };
+
+const VARIANTS = [
+  {
+    id: 'C', title: 'C 原版：奶油白（v1 参照）', tag: '参照',
+    note: '和长条上的字同色。最亮，左栏显得很跳。',
+    big: { fill: flat('#f4ebdf'), shadow: 'rgba(0,0,0,.55)' }, small: { fill: flat('#f4ebdf'), shadow: 'rgba(0,0,0,.55)' }, zh: '#f4ebdf',
+    sw: ['#f4ebdf'],
+  },
+  {
+    id: '1', title: '① 雨后石板：冷灰', tag: '安静',
+    note: '偏冷的蓝灰，像被雨淋湿的石板。亮度降下来，安静地待在暗处；投影换成同色系的深灰。英文和中文再暗一档，形成 CMYY → 英文 → 诗的层次。',
+    big: { fill: flat('#8f979e'), shadow: '#1b1f23' }, small: { fill: flat('#6f767c'), shadow: '#15181b' }, zh: '#757b80',
+    sw: ['#8f979e', '#6f767c', '#1b1f23'],
+  },
+  {
+    id: '2', title: '② 积水映晚霞：上冷下暖', tag: '最贴 afterglow',
+    note: '每个字母上面是冷灰，越往下越暖，最下面两行是淡淡的橘，像晚霞从积水里映上来。按像素画的做法分成几层色阶，不用平滑渐变。',
+    big: { fill: bands([[0, '#9aa1a7'], [6, '#a59c94'], [8, '#b38f74'], [9, '#c4875c'], [10, '#d0804b']]), shadow: '#20160f' },
+    small: { fill: bands([[0, '#767c82'], [5, '#8a7a6c']]), shadow: '#15110d' }, zh: '#7a7672',
+    sw: ['#9aa1a7', '#a59c94', '#b38f74', '#c4875c', '#d0804b'],
+  },
+  {
+    id: '3', title: '③ 积水倒影', tag: '意境最强',
+    note: '字是冷灰；每个字母底下有一个上下颠倒、很淡的暗橘色倒影，越往下点越稀，像字立在积水边上。画面多了一层，所以下面的英文往下挪了一些。',
+    big: { fill: flat('#8f979e'), shadow: '#1b1f23', reflect: ['#4a2e1e', '#3a2418', '#2c1c13'] }, extra: 8,
+    small: { fill: flat('#6f767c'), shadow: '#15181b' }, zh: '#757b80',
+    sw: ['#8f979e', '#4a2e1e', '#2c1c13'],
+  },
+  {
+    id: '4', title: '④ 一点余晖', tag: '最克制',
+    note: '字是暗灰，只有几格是橘色：C 的右下角和两个 Y 右上角，像余晖刚好落在字的一角。橘色用得最少。',
+    big: {
+      fill: (c) => {
+        const glow = (c.li === 0 && c.ly >= 8 && c.lx >= 7) || ((c.li === 2 || c.li === 3) && c.ly <= 1 && c.lx >= 6);
+        return glow ? '#d9772f' : '#7b7f84';
+      }, shadow: '#17191b',
+    },
+    small: { fill: flat('#696e73'), shadow: '#141618' }, zh: '#70757a',
+    sw: ['#7b7f84', '#d9772f'],
+  },
+  {
+    id: '5', title: '⑤ 推荐：雨后冷灰 + 一抹余晖（①+②）', tag: '推荐', rec: true,
+    note: '整体是 ① 的雨后冷灰，只在每个字母最下面两行带一点暖橘（比 ② 更克制）；投影换成很暗的橘褐色，像湿地面上的反光。英文和中文是更暗的冷灰。',
+    big: { fill: bands([[0, '#8f979e'], [9, '#a8876d'], [10, '#bd7a4c']]), shadow: '#241811' },
+    small: { fill: flat('#6f767c'), shadow: '#15181b' }, zh: '#757b80',
+    sw: ['#8f979e', '#a8876d', '#bd7a4c', '#241811'],
+  },
+];
+
+const POEM = '<p><span>雨停了　积水里还映着一点晚霞</span><br><span>很浅　却迟迟不肯散去</span></p><p><span>我把喜欢的事　写过的字</span><br><span>都放在这里</span></p><p><span>挑一份　随便看看</span><br><span>不必急　慢慢翻</span></p>';
+
+function render() {
+  const vw = +document.getElementById('vw').value, vh = +document.getElementById('vh').value;
+  document.getElementById('vwv').textContent = vw; document.getElementById('vhv').textContent = vh;
+  const heroW = Math.round(vw * 0.3), stripW = Math.round(vw * 0.7 / 6);
+  const avail = heroW * 0.86;
+  const poemFs = Math.max(15, Math.min(vw * 0.011, vh * 0.022, 20));
+  const stripCell = Math.max(2, Math.min(6, Math.floor(Math.min((stripW * 0.92 - 14) / 41, vh * 0.006))));
+  const about = compose([...'About'].map((c) => [SMALL[c], 0]), 9);
+  const cell = Math.max(3, Math.min(14, Math.floor(avail / 42)));
+  const small = Math.max(2, Math.floor(cell / 2));
+  const zhSize = 12 * Math.max(1, Math.round(small / 2));
+
+  document.getElementById('cards').innerHTML = VARIANTS.map((v) => {
+    const words = ['silent', 'afterglow', 'raindrop'].map((w) => pixelSvg(wordGrid(w), small, v.small)).join('');
+    const stack = `<div class="stack">${pixelSvg(bigGrid, cell, v.big, v.extra ?? 0)}
+      <div style="margin-top:${cell * (v.extra ? 1 : 3)}px;display:grid;gap:${small}px">${words}</div>
+      <div class="zh-pixel" style="color:${v.zh};font-size:${zhSize}px;margin-top:${cell * 2}px">陈末忆雨展示页</div></div>`;
+    const aboutSvg = `<svg width="${about[0].length * stripCell}" height="${9 * stripCell}" viewBox="0 0 ${about[0].length} 9">${
+      `<path d="${pathOf(about.flatMap((r, y) => r.map((c, x) => c && [x, y]).filter(Boolean)))}" fill="var(--cream)"/>`}</svg>`;
+    const sw = v.sw.map((c) => `<span class="swatch" style="background:${c}" title="${c}"></span>`).join('');
+    return `<section class="card"><h2>${v.title}<span class="tag${v.rec ? ' rec' : ''}">${v.tag}</span></h2>
+      <p class="note">${v.note}<br>用色：${sw}</p>
+      <div class="shot" style="--h:${vh}px">
+        <div class="hero" style="width:${heroW}px;height:${vh}px">${stack}<div class="poem" style="--poem-fs:${poemFs}px">${POEM}</div></div>
+        <div class="strip" style="width:${stripW}px;height:${vh}px">${aboutSvg}<i style="top:calc(30% + ${9 * stripCell + 7}px)"></i></div>
+      </div></section>`;
+  }).join('');
+}
+['vw', 'vh'].forEach((id) => document.getElementById(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
