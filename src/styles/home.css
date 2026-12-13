@@ -347,15 +347,18 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
   .stage { display: block; height: auto; min-height: 0; }
   .strips { display: block; }
   .hero { padding: 30px 22px 28px; --hero-gap: 26px; --poem-fs: 14px; }
-  /* 竖屏：CMYY 在左，英文和中文标识叠在右边，合成一张横向名片 */
+  /* 竖屏：横向名片撑满整行（2026-12-13 主人选定，初稿 docs/draft/mobile-hero-drafts-v1.html 方案 A）：
+     CMYY 在最左，英文和中文靠右对齐贴到最右边。英文固定一格 3px，CMYY 用剩下的宽度取整（最大 7px）；
+     中文 12px 像素字、字距放宽到和英文差不多宽 */
   .brand-stack {
-    max-width: 420px;
-    --brand-width: calc(min(100cqw, 420px) * .52);
-    display: grid; grid-template-columns: 52% 1fr; column-gap: 5%; align-items: center;
+    display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; column-gap: 16px;
+    --small-cell: 3px;
+    --zh-size: 12px;
+    --brand-width: min(100cqw - 42 * var(--small-cell) - 20px, 7px * 42);
   }
   .b-cmyy { grid-row: 1 / 3; }
-  .b-words { margin: 0; align-self: end; }
-  .b-zh { align-self: start; }
+  .b-words { margin: 0; align-self: end; justify-items: end; }
+  .b-zh { align-self: start; justify-self: end; margin-top: calc(2 * var(--small-cell)); letter-spacing: .32em; margin-right: -.32em; }
   .poem { font-size: 14px; line-height: 1.9; letter-spacing: .04em; }
   .poem p + p { margin-top: .7em; }
   .rain { display: none; }
@@ -379,4 +382,9 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
   .row .go { width: 38px; height: 38px; }
   .tagline { font-size: 12px; white-space: normal; line-height: 1.5; }
   .back { margin-top: 36px; }
+}
+
+/* 特别窄的手机（不到 320px）：两边放不下一格 3px 的英文，英文退回 2px，CMYY 跟着缩小，不挤、不横向滚动 */
+@media (max-width: 319px) {
+  .brand-stack { --small-cell: 2px; }
 }
