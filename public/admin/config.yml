@@ -86,6 +86,11 @@ collections:
                 label: 分区标题
                 widget: string
                 hint: 例如「头戴式耳机」，不用加井号。
+              - name: lead
+                label: 分区导语
+                widget: text
+                required: false
+                hint: 可以不填。填了会显示在分区标题下面、第一副耳机前面；段落之间空一行。
               - name: items
                 label: 耳机
                 widget: list

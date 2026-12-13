@@ -18,6 +18,8 @@ const item = z.object({
 }, { error: '请填写这副耳机的信息。' });
 const section = z.object({
   heading: text,
+  // 分区导语可以不填；后台留空时可能存成空字符串或 null。
+  lead: z.string({ error: '请填写文字，或者留空。' }).trim().nullish(),
   items: list(item),
 }, { error: '请填写这个分区的信息。' });
 const page = z.object({
@@ -29,7 +31,7 @@ const page = z.object({
 
 const labels: Record<string, string> = {
   title: '页面标题', introTitle: '开篇小标题', intro: '开篇正文',
-  sections: '分区', heading: '分区标题', items: '耳机', name: '器材名',
+  sections: '分区', heading: '分区标题', lead: '分区导语', items: '耳机', name: '器材名',
   take: '一句话短评', paragraphs: '正文段落', kind: '段落类型', text: '段落内容',
 };
 
@@ -67,8 +69,11 @@ export function renderHeadphones(data: unknown) {
   for (const part of intro.split(/\r?\n\s*\n/)) {
     lines.push(`<p>${renderIntro(part)}</p>`);
   }
-  for (const { heading, items } of sections) {
+  for (const { heading, lead, items } of sections) {
     lines.push(`<h2 id="${headingId(heading)}">${escapeText(heading)}</h2>`);
+    for (const part of (lead ?? '').split(/\r?\n\s*\n/)) {
+      if (part.trim()) lines.push(`<p class="section-lead">${escapeText(part.trim())}</p>`);
+    }
     for (const { name, take, paragraphs } of items) {
       lines.push(`<h3 id="${headingId(name + '：' + take)}"><span class="gear-name">${escapeText(name)}</span>`
         + '<span class="visually-hidden">：</span>'
