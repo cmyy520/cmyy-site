@@ -3,6 +3,9 @@
  * 改栏目名、副标题、弹层里每一行的图标和文字，都只需要改这个文件。
  */
 import type { IconName } from '../lib/pixelIcons';
+// 弹层里通向文章的那几行，文字直接用文章自己的标题：在后台改了标题，首页入口跟着变
+import { frontmatter as aboutPage } from './about.md';
+import headphonesPage from './headphones.json';
 
 export const site = {
   title: 'CMYY · 陈末忆雨',
@@ -65,7 +68,8 @@ export const columns: Column[] = [
     subtitle: '',
     open: true,
     rows: [
-      { icon: 'avatar', text: '为何陈末忆雨？', href: '/about/' },
+      // 文字 = 关于页标题。想让入口和标题不一样时，把 aboutPage.title 换成要显示的文字（加引号）
+      { icon: 'avatar', text: aboutPage.title, href: '/about/' },
       emptyRow('avatar'),
       emptyRow('avatar'),
     ],
@@ -85,7 +89,8 @@ export const columns: Column[] = [
     subtitle: '',
     open: true,
     rows: [
-      { icon: 'headphones', text: '玩的是 HiFi 还是二次元？', href: '/interests/headphones/' },
+      // 文字 = 耳机页标题（同上，也可以换成单独的文字）
+      { icon: 'headphones', text: headphonesPage.title, href: '/interests/headphones/' },
       emptyRow('camera'),
       emptyRow('gamepad'),
     ],

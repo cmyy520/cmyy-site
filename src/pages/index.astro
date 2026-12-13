@@ -49,6 +49,10 @@ const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
 
   // 动画途中窗口大小变了：起点终点都过时了，直接跳到这一轮的结尾
   window.addEventListener('resize', () => dialogs.forEach(finishMotion));
+  // 动画途中切到别的标签页：同样直接跳到结尾，回来时看到的是已经开好或已经关上的弹层
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) dialogs.forEach(finishMotion);
+  });
 
   dialogs.forEach((dialog) => {
     // 先播"收回长条"的动画，播完才真正关闭
@@ -69,9 +73,13 @@ const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
     });
     // 点 BACK 关闭
     dialog.querySelector('[data-close-dialog]')?.addEventListener('click', close);
-    // 点弹层空白处关闭
+    // 点弹层空白处关闭。打开动画期间面板是 inert，点在面板上会"穿透"到弹层本身，
+    // 所以再按坐标判断：落在面板范围里的不算点空白（只有真的点在外面或按 Esc 才关）
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) close();
+      if (event.target !== dialog) return;
+      const r = dialog.querySelector<HTMLElement>('.panel')?.getBoundingClientRect();
+      if (r && event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) return;
+      close();
     });
     // Tab 只在弹层里的可点击元素之间循环，不跑到浏览器地址栏
     dialog.addEventListener('keydown', (event) => {

@@ -57,6 +57,8 @@
 .prose p:last-child { margin-bottom: 0; }
 /* 颜表情不能在中间断行 */
 .prose .kaomoji { white-space: nowrap; letter-spacing: 0; }
+/* 正文里的图片：最宽不超过正文，按比例缩小（手机上大图不撑出屏幕） */
+.prose img { display: block; max-width: 100%; height: auto; }
 
 /* ===== 耳机页（.prose.gear）：分区标题、器材标题、提醒框 ===== */
 

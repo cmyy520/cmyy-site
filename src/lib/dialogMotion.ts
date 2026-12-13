@@ -196,8 +196,11 @@ export function closeWithMotion(dialog: HTMLDialogElement, opener: HTMLElement |
   );
   m.anims = [fadeContent, move];
   try {
-    // 遮罩一起淡出。浏览器不认 pseudoElement 时，动画会落到整个弹层上，那就不要它，遮罩在最后一下消失
-    const backdrop = dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+    // 遮罩一起淡出。浏览器不认 pseudoElement 时，动画会落到整个弹层上，那就不要它，遮罩在最后一下消失。
+    // 从遮罩当前的透明度开始：刚打开就关时，它的淡入还没播完，不要先跳到全黑再淡出
+    const shown = Number(getComputedStyle(dialog, '::backdrop').opacity);
+    const from = Number.isFinite(shown) ? shown : 1;
+    const backdrop = dialog.animate([{ opacity: from }, { opacity: 0 }], {
       duration: CLOSE_MS, fill: 'forwards', pseudoElement: '::backdrop',
     });
     if ((backdrop.effect as KeyframeEffect | null)?.pseudoElement === '::backdrop') m.anims.push(backdrop);
