@@ -44,7 +44,7 @@
   --small-cell: 2px;
   --zh-size: 12px;
 }
-@supports (width: round(down, 5.5px, 1px)) {
+@supports (width: round(down, 5.5px, 1px)) and (width: 1cqw) {   /* 还要能用容器单位 cqw：Safari 15.4–15.6 有 round() 没有 cqw，退回上面的最小一档 */
   .brand-stack {
     --brand-cell: clamp(3px, round(down, var(--brand-width) / 42, 1px), 14px);
     --small-cell: max(2px, round(down, var(--brand-cell) / 2, 1px));
@@ -309,7 +309,7 @@
 a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
 /* 键盘选中链接时，焦点框画在整行上，和可点范围一致 */
 .row:has(a.go:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
-.row .txt { flex: 1; min-height: 1.6em; border-bottom: 1px dashed rgba(255, 255, 255, .12); margin-right: 6px; }
+.row .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; min-height: 1.6em; border-bottom: 1px dashed rgba(255, 255, 255, .12); margin-right: 6px; }
 
 .back {
   display: inline-flex; align-items: center; gap: 14px;

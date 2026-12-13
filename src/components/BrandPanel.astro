@@ -9,6 +9,8 @@ const { words, name } = site.brand;
 ---
 <header class="hero">
   <h1 class="visually-hidden">CMYY · {name}</h1>
+  {/* 下面的像素标识对读屏隐藏；英文副标题在这里单独给读屏念一次 */}
+  <p class="visually-hidden" lang="en">{words.join(' ')}</p>
   <div class="brand-stack" aria-hidden="true">
     <svg class="b-cmyy" viewBox="0 0 42 23" shape-rendering="crispEdges">
       <defs><path id="brand-face" d={face} /></defs>

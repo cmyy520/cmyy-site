@@ -3,9 +3,7 @@
  * 改栏目名、副标题、弹层里每一行的图标和文字，都只需要改这个文件。
  */
 import type { IconName } from '../lib/pixelIcons';
-// 弹层里通向文章的那几行，文字直接用文章自己的标题：在后台改了标题，首页入口跟着变
-import { frontmatter as aboutPage } from './about.md';
-import headphonesPage from './headphones.json';
+import type { PageId } from '../lib/pageTitles';
 
 export const site = {
   title: 'CMYY · 陈末忆雨',
@@ -32,6 +30,11 @@ export interface DialogRow {
   text: string;
   /** 点击箭头要去的地址，暂时没有；为 null 时箭头不可用 */
   href: string | null;
+  /**
+   * 这一行通向站内哪篇文章（'about' 关于页 / 'headphones' 耳机页）。
+   * text 留空时自动显示那篇文章的标题，后台改了标题这里跟着变；text 写了字就用 text。
+   */
+  page?: PageId;
 }
 
 export interface Column {
@@ -67,8 +70,8 @@ export const columns: Column[] = [
     subtitle: '',
     open: true,
     rows: [
-      // 文字 = 关于页标题。想让入口和标题不一样时，把 aboutPage.title 换成要显示的文字（加引号）
-      { icon: 'avatar', text: aboutPage.title, href: '/about/' },
+      // text 留空 = 显示关于页的标题；想让入口文字和标题不一样，就在 text 里写上
+      { icon: 'avatar', text: '', page: 'about', href: '/about/' },
       emptyRow('avatar'),
       emptyRow('avatar'),
     ],
@@ -88,8 +91,8 @@ export const columns: Column[] = [
     subtitle: '',
     open: true,
     rows: [
-      // 文字 = 耳机页标题（同上，也可以换成单独的文字）
-      { icon: 'headphones', text: headphonesPage.title, href: '/interests/headphones/' },
+      // text 留空 = 显示耳机页的标题（同上）
+      { icon: 'headphones', text: '', page: 'headphones', href: '/interests/headphones/' },
       emptyRow('camera'),
       emptyRow('gamepad'),
     ],

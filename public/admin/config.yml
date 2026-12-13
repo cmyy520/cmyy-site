@@ -65,7 +65,7 @@ collections:
           - name: title
             label: 页面标题
             widget: string
-            hint: 显示在耳机页最上方，首页入口的文字需单独修改。
+            hint: 显示在耳机页最上方，首页 Interests 弹层里的入口文字会自动跟着变。
           - name: introTitle
             label: 开篇小标题
             widget: string

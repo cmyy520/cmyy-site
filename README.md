@@ -38,7 +38,7 @@ npm config set registry https://registry.npmmirror.com
    - 正文一段一段添加。要插入带橘线和 NOTE 的提醒框，就新增一段，把「段落类型」选成「提醒框」，再拖到想放的位置。
    - 正文是纯文字，不支持加粗、链接。开篇正文段落之间空一行；里面颜文字外面的 `<span …>` 和 `</span>` 用于读屏，请保留。
    - 必填项漏填时，网站生成会报中文错误，指出是哪个分区、第几副耳机的哪一项。
-   - 改了耳机页标题，首页 Interests 弹层里的入口文字不会跟着变，需要在 `src/data/site.ts` 里另外改。
+   - 改了耳机页标题，首页 Interests 弹层里的入口文字会自动跟着变（关于页同理）。
    - 保存后打开网站的 `/interests/headphones/` 看效果。
 
 后台目前只编辑电脑上的文件，线上登录要等部署阶段再配置。
@@ -47,11 +47,11 @@ npm config set registry https://registry.npmmirror.com
 
 | 想改的东西 | 文件 |
 |---|---|
-| 栏目名、副标题、弹层里三行的图标和文字 | `src/data/site.ts`（栏目名用英文字母、数字会画成像素字；含中文等其他字时自动改用普通文字） |
+| 栏目名、副标题、弹层里三行的图标和文字 | `src/data/site.ts`（栏目名用英文字母、数字会画成像素字；含中文等其他字时自动改用普通文字。通向文章的行写 `page: 'about'` 等、`text` 留空，就自动显示文章标题） |
 | 关于页正文 | `src/data/about.md`（也可以在后台改） |
 | 耳机页内容 | `src/data/headphones.json`（建议在后台改） |
 | 弹层里的像素图标 | `src/lib/pixelIcons.ts` |
-| 左栏的三块标识图片 | `public/images/brand/` |
+| 左栏标识 | CMYY 像素大字和倒影在 `src/lib/pixelLogo.ts`；英文、中文文字在 `src/data/site.ts` 的 `brand`（改了中文要运行 `npm run fonts`）；颜色和大小在 `src/styles/home.css` |
 | 首页的颜色、大小、动画 | `src/styles/home.css` |
 | 全站颜色和字体 | `src/styles/global.css` |
 
@@ -64,7 +64,7 @@ src/
   pages/index.astro          首页
   components/                首页的三个部分：左栏标识、长条、弹层
   data/site.ts               网站内容
-  lib/                       像素图标、弹层标题的处理
+  lib/                       像素图标、像素标识、像素字母、弹层标题等的处理
   styles/                    样式
 public/                      图片、字体等原样发布的文件
 scripts/                     生成像素字体子集的脚本

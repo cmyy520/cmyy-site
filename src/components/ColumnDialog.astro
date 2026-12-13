@@ -6,6 +6,7 @@
  */
 import type { Column } from '../data/site';
 import { pixelIconSvg } from '../lib/pixelIcons';
+import { pageTitle } from '../lib/pageTitles';
 
 interface Props {
   column: Column;
@@ -17,6 +18,8 @@ const upper = column.name.toUpperCase();
 const id = `dialog-${column.id}`;
 // 读屏念出的标题，和长条的读法保持一致，带编号；未开放的栏目注明，避免 04–06 念起来一模一样
 const srTitle = `${index + 1} ${column.name}${column.zh ? `（${column.zh}）` : ''}${column.open ? '' : '，尚未开放'}`;
+// 每行显示的文字：写了 text 就用 text；没写但指定了 page，就用那篇文章的标题（见 lib/pageTitles.ts）
+const rows = column.rows.map((row) => ({ ...row, text: row.text || (row.page ? pageTitle(row.page) : '') }));
 ---
 {/* tabindex="-1"：开关动画期间内容不能聚焦，焦点暂时放在弹层本身 */}
 <dialog class="layer" id={id} aria-labelledby={`${id}-title`} tabindex="-1">
@@ -40,7 +43,7 @@ const srTitle = `${index + 1} ${column.name}${column.zh ? `（${column.zh}）` :
     <p class="tagline" aria-hidden="true">CMYY.LOG : COLUMN {num}</p>
     <p class="sub">{column.subtitle}</p>
     <ul class="rows">
-      {column.rows.map((row) => (
+      {rows.map((row) => (
         <li class="row">
           <span class="ico" set:html={pixelIconSvg(row.icon)} />
           <span class="txt">{row.text}</span>
