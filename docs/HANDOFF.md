@@ -366,4 +366,4 @@
 
 2026-12-13：耳机页新增 Kadenz、Kasier、MM3A、两副蓝牙耳机，加了分区导语（分支 `feat/headphones-more-gear`，已合并到 main 并推送）。
 
-2026-12-16：字体遗留问题（`fix/fonts`）和自动检查、RSS、网站地图（`codex/ci-rss-sitemap`）已完成、合起来构建通过，两个分支都还没提交，等主人同意后提交、合并、推送。之后主人在 Gemini 写内容（清单见 `docs/content/content-checklist.md`），前端接着做博客列表页和文章页。
+2026-12-16：字体遗留问题（`fix/fonts`）和自动检查、RSS、网站地图（`codex/ci-rss-sitemap`）已完成，按 Codex 审查修复并复查后合并到本地 main（86fdee9、61fefe4），合并后 `npm run build` 通过；还没推送，推送后要看 GitHub Actions 第一次运行的结果。之后主人在 Gemini 写内容（清单见 `docs/content/content-checklist.md`），前端接着做博客列表页和文章页。
