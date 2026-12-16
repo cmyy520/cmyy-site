@@ -57,6 +57,8 @@ npm config set registry https://registry.npmmirror.com
 
 像素字体只包含网页里用到的字符。如果新加了像素字体显示的文字，需要运行 `npm run fonts` 重新生成。
 
+文章页的正文宋体在 `npm run build` 时自动按页面上的字裁剪（`scripts/article-font.mjs`），写新文章不用手动处理。新的文章类页面在 `<BaseLayout>` 里加一行 `<link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />`。
+
 ## 目录
 
 ```
@@ -67,7 +69,8 @@ src/
   lib/                       像素图标、像素标识、像素字母、弹层标题等的处理
   styles/                    样式
 public/                      图片、字体等原样发布的文件
-scripts/                     生成像素字体子集的脚本
+scripts/                     字体子集、后台、草稿图片等构建脚本
+fonts-src/                   像素字体原文件和授权（npm run fonts 从这里裁剪）
 docs/                        设计交接说明和首页草稿
 ```
 

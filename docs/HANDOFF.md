@@ -102,10 +102,10 @@
 - 字体（草稿里都做了子集内嵌，正式项目请改为自托管 + 按需子集）：
   | 用途 | 字体 | 授权 |
   |---|---|---|
-  | 像素字（标签、BACK） | Fusion Pixel 12px。草稿用的是 npm `@fontpkg/fusion-pixel`（2022 版），**正式版请从官方 TakWolf/fusion-pixel-font 取最新版** | OFL |
+  | 像素字（标签、BACK） | Fusion Pixel 12px 比例宽度、简体中文版，官方 2026.11.10 版（2026-12-16 起；原字体放在 `fonts-src/fusion-pixel/`） | OFL |
   | 首页数字 | 不用字体：像素书法字形由 `src/lib/brushDigits.ts` 在构建时生成 SVG（2026-12-09 起，原 Montserrat 900 已移除） | — |
   | 弹层大标题 | Archivo 可变字体，固定 wght 900 / wdth 125 / italic（`@fontsource-variable/archivo`） | OFL |
-  | 中文正文（后续页面） | 思源宋体 / Noto Serif SC | OFL |
+  | 中文正文（文章页） | 思源宋体 / Noto Serif SC 400，构建时只裁出用到的字（`scripts/article-font.mjs`，2026-12-16 起） | OFL |
   | 手写感（后续页面可用） | 霞鹜文楷 LXGW WenKai | OFL |
 
 ## 5. 动效与无障碍
@@ -141,10 +141,10 @@
 - `src/styles/global.css`（全站）、`src/styles/home.css`（首页）
 
 ### 待办 / 已知问题
-1. 像素字目前用 npm `@fontpkg/fusion-pixel`（2022 版）。请从官方 TakWolf/fusion-pixel-font 下载最新版替换 `scripts/subset-pixel-font.mjs` 里的源文件路径，再运行 `npm run fonts`。
+1. ~~像素字目前用 npm `@fontpkg/fusion-pixel`（2022 版）。~~ 已换成官方 2026.11.10 版并附上授权文件（2026-12-16，见「字体遗留问题 + 自动检查、订阅源、网站地图」）。
 2. 页面之后出现中文像素字时，要把用到的汉字加进字体子集（或改为按需分片）。
 3. ~~中文正文字体（思源宋体）还没接入。~~ 已接入（2026-12-08）：关于页用 `@fontsource/noto-serif-sc` 400，只在文章类页面引入。手写体（霞鹜文楷）还没接入。
-   - 已知代价：按 unicode-range 分片加载，关于页约下载 670KB 字体（命中一个字就下载整个分片）。以后可以用 `subset-font` 按正文生成专用子集，或改用系统宋体。Codex 评估不必卡住上线。
+   - ~~已知代价：按 unicode-range 分片加载，关于页约下载 670KB 字体。~~ 已改为构建时按正文裁剪（2026-12-16）。
 4. 弹层大标题按宽度缩放，BLOG 字比 INTERESTS 大（主人暂未要求统一）。
 5. ~~GitHub 关联在第一阶段没成功，所以代码由主人手动推送。~~ 已解决（2026-12-07）：本地 Claude Code 可以直接推送。
 
@@ -335,6 +335,27 @@
   - 复测：临时改成 `Photography` 和「摄影 日记」，1280 宽和手机 375 宽都不裁切、无横向滚动，之后已改回。
 - 协作经验：这次给 Codex 的 worktree 单独 `npm ci`，它自己跑通了 `npm run build`。
 
+### 字体遗留问题 + 自动检查、订阅源、网站地图（2026-12-16，分支 `fix/fonts`、`codex/ci-rss-sitemap`）
+- 分工：Claude 做字体（`fix/fonts`）；Codex（gpt-6.3-astra high）同时做自动检查、RSS、网站地图（`codex/ci-rss-sitemap`，单独 worktree `D:\cmyy-site-codex-ci`，Claude 先 `npm ci` 并装好 `@astrojs/rss`、`@astrojs/sitemap`）。两边在临时 worktree 合起来构建过，能一起用。
+- **像素字体**（Claude）：主人同意后从 TakWolf/fusion-pixel-font 官方发布页下载 `fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip`（约 51MB），只留简体中文版 `fusion-pixel-12px-proportional-zh_hans.ttf`（7.3MB）和授权文件，放在 `fonts-src/fusion-pixel/`。压缩包里的三份上游授权（方舟像素、俐方体 11 号、Galmuri）在解压时没取出来，改从同一版本标签的仓库原文件取得，字节数与压缩包清单一致。已卸载 `@fontpkg/fusion-pixel`。
+  - `npm run fonts` 现在会把 OFL 和上游授权复制到 `public/fonts/fusion-pixel-licenses/`，随网站发布。子集 2.2KB → 2.8KB。生成前检查字体里有没有要用的字，缺字会提示（新版没有 `‹ ›`，已从列表去掉，页面上这两个箭头本来就用 Georgia）。
+  - 外观：首页像素字宽度差不到 1px；文章页左上角 BACK 按钮里的像素字从 64px 宽变成 74px（按钮 140 → 149px），字形基本一样，字距略宽。
+- **文章正文宋体**（Claude）：`scripts/article-font.mjs`（Astro 集成）。构建完成后读取 dist 里引用 `/fonts/article-serif.css` 的页面，收集正文里的字。拉丁字母从 latin 文件裁，常用简体字从 chinese-simplified 文件（约 7900 字）裁，两者都没有的再去分片里找：和浏览器一样后声明的分片优先，且 unicode-range 包含、文件里也真有这个字形才算。写出带内容哈希的 woff2 和 `dist/fonts/article-serif-<哈希>.css`，并把这些页面 `<link>` 里的 `/fonts/article-serif.css` 改成带哈希的文件名（内容变了文件名就变，避免上线后浏览器 / CDN 用旧缓存）。正文文字用 `htmlparser2` 解析取出（实体由解析器解码，脚本、样式、注释不算）。新写的文章下次构建自动包含，不用手动运行命令。
+  - 页面用法：`BaseLayout` 加了 `<slot name="head" />`；关于页、耳机页改为 `<link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />`，不再引入 `@fontsource/noto-serif-sc/400.css`。**以后的文章类页面（博客文章页等）照这样写**。
+  - 本地开发时不裁剪：中间件把 `/fonts/article-serif.css` 指向 @fontsource 整套分片（`/@fs/...`），字形和正式版相同。路径里的空格、中文、引号会编码；`@` `:` 不能编码（编了 Vite 会 404，试过）；目录名有 `#`、`?` 时开发预览字体会加载失败。
+  - 字体文件读取用 `fontkitten`，HTML 解析用 `htmlparser2`（都已显式加入 devDependencies）。
+  - 结果：关于页原来要下载 16 个分片约 554KB，耳机页 22 个约 842KB；现在两页共用 3 个文件，共 117.7KB（706 个字）。
+  - 验证：1024 宽和手机 375 宽逐行比对文字宽度。关于页完全一致。耳机页有两处连续标点（`」，`、`），`）变紧凑，因为现在它们来自同一个字体文件，浏览器会按中文排版规则把相邻标点挤紧；手机上「Mini300 功放上玩…」一段因此换行位置后移一个字。`๑ ؂ Ω` 三个字思源宋体本来就没有，改前改后都用系统字体。开发模式字体加载正常，控制台无报错。
+  - 一开始漏了空格字符，英文单词间距变宽、换行变了，比对时发现后已修复。
+  - Codex 审查（gpt-6.3-astra high，只读）：无严重问题；3 个一般问题（CSS 固定文件名的缓存问题、分片只看声明范围不看实际字形——`※` `‰` 等会选错文件，Claude 已复现、HTML 实体解码不全且 `&#x110000;` 会让构建失败）和 2 个小问题（开发路径编码、像素脚本缺字）已按建议修复。复测：`※`→分片 102、`‰`→91、`▽`→88，`🌈` `Ω` 归为缺字；临时在关于页加入这些字和 `&copy;` `&mdash;` `&#x110000;`、一句含 `/fonts/article-serif.css` 的正文，构建正常、正文那句不被改写，之后已还原；两页正式版逐行宽度与修复前一致；开发模式两页字体全部加载。
+- **Codex 部分**：`.github/workflows/build.yml`（任何分支 push 和 PR 时 `npm ci` + `npm run build`，只读权限）、`.nvmrc`（26）、`src/pages/rss.xml.ts`（只含 `getPublishedPosts()` 的公开文章）、`src/lib/blog.ts` 新增 `postUrl()`（`/blog/<id>/`，博客页要用它）、`astro.config.mjs` 加 `site` 和网站地图（排除 `/admin`）、`BaseLayout` 加 sitemap 和 RSS 的 `<link>`。Codex 测过公开文章出现、草稿不出现、标题转义；Claude 复查了代码，并在合并构建里确认网站地图只有首页、关于页、耳机页。
+- 待办 / 已知问题：
+  - `astro.config.mjs` 的 `site` 现在是占位的 `https://example.com`，部署定了域名后要改。
+  - 部署时设置缓存（Codex 审查第 5 条）：HTML 用 `Cache-Control: no-cache`；带哈希的 CSS、woff2 用 `public, max-age=31536000, immutable`；`/fonts/fusion-pixel-subset.woff2`、`/fonts/poem-serif-subset.woff2` 文件名固定，要设成每次重新验证（或以后改成带哈希）。平台允许的话，保留上一版静态资源一段时间。
+  - 没在真正的 Linux 或 GitHub Actions 上跑过（Codex 环境的 WSL 不可用），第一次推送后要看 GitHub 上的检查结果。
+  - 博客文章页做好之前不要公开文章，否则订阅源里的链接会指向不存在的页面。
+  - 小问题（以前就有）：`npm run fonts` 会把 `public/fonts/NotoSerifSC-OFL.txt` 换成 LF 换行，git 会显示它被改了，但内容没变，用 `git checkout` 还原即可。
+
 ### 下一步建议
 "同步 claude.ai 草稿 v11–v14"一节的待办 1–3 已完成并合并到 main（2026-12-08）；可选项 a、b 已完成并合并到 main（2026-12-09）；首页数字改为像素书法、标签改像素单词已提交（2026-12-09，分支 `feat/brush-pixel-digits`）；"六条等宽 + 悬停变宽"已完成（分支 `feat/strip-hover-widen`，基于前者，待主人同意后提交合并）。
 弹层审查问题已修复，关于页已完成（2026-12-08）。接下来继续填首页空白（主人定每个弹层三行通向哪里 → Gemini 起草副标题和文字 → 主人挑选 → Claude 放进 `site.ts`），然后进入第二阶段：相册列表 + 照片浏览 + PhotoSwipe 大图查看。开始前先确认：弹层里 Interests 的三行（耳机/相机/手柄）分别链接到哪里，相册页是否就是"相机"那一行的入口。
@@ -344,3 +365,5 @@
 2026-12-13：耳机页后台进阶版、审查第 1–3 条修复已推送。审查第 4–9、11 条修复和像素标识已合并到本地 main；手机版左栏改成撑满整行的名片（分支 `fix/mobile-brand-card`，320 / 375 / 390 / 430 / 700 / 300 宽实测：右边对齐、不重叠、无横向滚动、控制台无报错）。等主人看过后一起推送。
 
 2026-12-13：耳机页新增 Kadenz、Kasier、MM3A、两副蓝牙耳机，加了分区导语（分支 `feat/headphones-more-gear`，已合并到 main 并推送）。
+
+2026-12-16：字体遗留问题（`fix/fonts`）和自动检查、RSS、网站地图（`codex/ci-rss-sitemap`）已完成、合起来构建通过，两个分支都还没提交，等主人同意后提交、合并、推送。之后主人在 Gemini 写内容（清单见 `docs/content/content-checklist.md`），前端接着做博客列表页和文章页。
