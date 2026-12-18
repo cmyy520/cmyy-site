@@ -1,0 +1,42 @@
+---
+/**
+ * 博客文章页：每篇公开文章一页，地址是 /blog/<文件名>/。草稿不生成页面。
+ * 版式和关于页相同（article.css），正文里的小标题、列表、引用、代码等样式在 .post-body 下。
+ */
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { columns } from '../../data/site';
+import { getPublishedPosts, postDate } from '../../lib/blog';
+import '../../styles/article.css';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = postDate(post.data.date);
+const num = String(columns.findIndex((c) => c.id === 'blog') + 1).padStart(2, '0');
+---
+<BaseLayout title={`${post.data.title} · CMYY`} description={post.data.summary}>
+  <!-- 正文宋体：构建时只裁出页面用到的字，见 scripts/article-font.mjs -->
+  <link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />
+  <main class="article-page">
+    <a class="back-home" href="/blog/">
+      <i aria-hidden="true">‹</i><span class="pixel">BACK</span><span class="visually-hidden">回到文章列表</span>
+    </a>
+
+    <article class="essay">
+      <header class="essay-head">
+        <p class="kicker" aria-hidden="true">CMYY.LOG : COLUMN {num} /// BLOG</p>
+        <h1 class="post-heading">{post.data.title}</h1>
+        <time class="post-date pixel" datetime={date.iso}>{date.text}</time>
+      </header>
+      {post.data.cover && <img class="post-hero" src={post.data.cover} alt="" decoding="async" />}
+      <div class="prose post-body">
+        <Content />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

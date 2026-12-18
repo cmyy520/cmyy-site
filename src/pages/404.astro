@@ -1,0 +1,30 @@
+---
+/**
+ * 找不到页面（404）。部署后访问不存在的地址时显示这一页，本地开发时也会显示。
+ * 大号「404」用首页长条同一套像素字母（lib/pixelWords.ts）在构建时画成 SVG。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { pixelWord } from '../lib/pixelWords';
+import '../styles/article.css';
+
+const art = pixelWord('404');
+---
+<BaseLayout title="找不到页面 · CMYY" description="这个地址没有内容。">
+  <!-- 正文宋体：构建时只裁出页面用到的字，见 scripts/article-font.mjs -->
+  <link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />
+  <main class="article-page lost-page">
+    <section class="lost" aria-labelledby="lost-title">
+      <p class="kicker" aria-hidden="true">CMYY.LOG : ERROR /// NOT FOUND</p>
+      <h1 id="lost-title">
+        <svg class="lost-art" viewBox={art.viewBox} style={`--cols:${art.cols}`} aria-hidden="true">
+          <path d={art.d} fill="currentColor" />
+        </svg>
+        <span class="visually-hidden">404：找不到这个页面</span>
+      </h1>
+      <p class="lost-text">这里什么也没有。<br />可能是地址写错了，<br />也可能这一页已经搬走了。</p>
+      <a class="back-home" href="/">
+        <i aria-hidden="true">‹</i><span class="pixel">BACK</span><span class="visually-hidden">回到首页</span>
+      </a>
+    </section>
+  </main>
+</BaseLayout>

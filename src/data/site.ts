@@ -35,6 +35,11 @@ export interface DialogRow {
    * text 留空时自动显示那篇文章的标题，后台改了标题这里跟着变；text 写了字就用 text。
    */
   page?: PageId;
+  /**
+   * 这一行自动显示第几新的公开博客文章（1 = 最新一篇），文字和链接都跟着文章走。
+   * 公开文章不够这么多篇时，这一行留空。
+   */
+  latest?: number;
 }
 
 export interface Column {
@@ -82,7 +87,12 @@ export const columns: Column[] = [
     zh: '博客',
     subtitle: '',
     open: true,
-    rows: [emptyRow('page'), emptyRow('page'), emptyRow('page')],
+    rows: [
+      { icon: 'page', text: '全部文章', href: '/blog/' },
+      // 第 2、3 行自动显示最新的两篇公开文章（草稿不算）
+      { icon: 'page', text: '', href: null, latest: 1 },
+      { icon: 'page', text: '', href: null, latest: 2 },
+    ],
   },
   {
     id: 'interests',

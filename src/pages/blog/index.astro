@@ -1,0 +1,53 @@
+---
+/**
+ * 博客列表：只列公开文章（草稿不出现），新的在前。文章在 src/content/blog/，也可以在后台写。
+ * 列表写了 role="list"：去掉列表圆点后 Safari 读屏会忽略列表，显式标出来。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { columns } from '../../data/site';
+import { getPublishedPosts, postDate, postUrl } from '../../lib/blog';
+import '../../styles/article.css';
+
+const posts = await getPublishedPosts();
+// 顶部小字的栏目编号跟着首页长条的位置走（以后调整栏目顺序不用改这里）
+const num = String(columns.findIndex((c) => c.id === 'blog') + 1).padStart(2, '0');
+---
+<BaseLayout title="博客 · CMYY" description="陈末忆雨的博客：随手写的东西。">
+  <!-- 正文宋体：构建时只裁出页面用到的字，见 scripts/article-font.mjs -->
+  <link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />
+  <main class="article-page">
+    <a class="back-home" href="/">
+      <i aria-hidden="true">‹</i><span class="pixel">BACK</span><span class="visually-hidden">回到首页</span>
+    </a>
+
+    <section class="essay blog-index" aria-labelledby="blog-title">
+      <header class="essay-head">
+        <p class="kicker" aria-hidden="true">CMYY.LOG : COLUMN {num} /// BLOG</p>
+        <h1 id="blog-title">博客</h1>
+      </header>
+
+      {posts.length > 0 ? (
+        <ol class="post-list" role="list">
+          {posts.map((post) => {
+            const date = postDate(post.data.date);
+            return (
+              <li>
+                <article class="post-card">
+                  {/* 标题写在最前面，读屏先念标题；看上去日期在标题上方（CSS 调换顺序） */}
+                  <h2 class="post-title"><a href={postUrl(post)}>{post.data.title}</a></h2>
+                  <time class="post-date pixel" datetime={date.iso}>{date.text}</time>
+                  {post.data.cover && (
+                    <img class="post-cover" src={post.data.cover} alt="" loading="lazy" decoding="async" />
+                  )}
+                  <p class="post-summary">{post.data.summary}</p>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p class="post-empty">还没有公开的文章。</p>
+      )}
+    </section>
+  </main>
+</BaseLayout>

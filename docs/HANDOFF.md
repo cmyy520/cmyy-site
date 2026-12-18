@@ -352,9 +352,27 @@
 - 待办 / 已知问题：
   - `astro.config.mjs` 的 `site` 现在是占位的 `https://example.com`，部署定了域名后要改。
   - 部署时设置缓存（Codex 审查第 5 条）：HTML 用 `Cache-Control: no-cache`；带哈希的 CSS、woff2 用 `public, max-age=31536000, immutable`；`/fonts/fusion-pixel-subset.woff2`、`/fonts/poem-serif-subset.woff2` 文件名固定，要设成每次重新验证（或以后改成带哈希）。平台允许的话，保留上一版静态资源一段时间。
-  - 没在真正的 Linux 或 GitHub Actions 上跑过（Codex 环境的 WSL 不可用），第一次推送后要看 GitHub 上的检查结果。
-  - 博客文章页做好之前不要公开文章，否则订阅源里的链接会指向不存在的页面。
+  - ~~没在真正的 Linux 或 GitHub Actions 上跑过~~ 已推送，GitHub Actions 第一次运行通过（2026-12-16，8b549bd）。
+  - ~~博客文章页做好之前不要公开文章~~ 博客页已做好（2026-12-19，见下一节）。
   - 小问题（以前就有）：`npm run fonts` 会把 `public/fonts/NotoSerifSC-OFL.txt` 换成 LF 换行，git 会显示它被改了，但内容没变，用 `git checkout` 还原即可。
+
+### 博客列表页、文章页、404 页 + 三项补充审查（2026-12-19，分支 `feat/blog-pages`）
+- 协作规则更新（2026-12-18，已推送 ebec3ee）：Codex 改用 `gpt-6.2-sol`，默认 `high`，复杂任务 `xhigh`，不再用 `medium`，见 `AGENTS.md`。本地 24 个已合并分支已删除；GitHub 上的旧分支 `codex/update-model-policy`（内容已由 PR #1 合并）还在，删不删等主人定。
+- **博客列表 `/blog/`**（`src/pages/blog/index.astro`）：公开文章新的在前，每篇一张卡片：像素字日期（2026.12.10）、标题、摘要，有封面就显示 16:9 封面。整张卡片可点（标题链接 `::after` 铺满），键盘选中时焦点框画在整张卡片上（不支持 `:has` 的浏览器保留链接自己的焦点框）。没有公开文章时显示「还没有公开的文章。」顶部小字的栏目编号按 `columns` 里 Blog 的位置算，以后调整栏目顺序不用改。
+- **文章页 `/blog/<文件名>/`**（`src/pages/blog/[...id].astro`）：和关于页同一套版式，标题下是日期，有封面显示在正文前；BACK 回文章列表。Markdown 正文的小标题、链接、列表、引用、分隔线、代码、表格样式都在 `article.css` 的 `.post-body` 下，不影响关于页和耳机页。
+- **首页 Blog 弹层**：第 1 行「全部文章」→ `/blog/`；第 2、3 行写 `latest: 1` / `latest: 2`，自动显示最新两篇公开文章的标题和链接，不够时留空（`site.ts` 的 `DialogRow.latest`，`ColumnDialog.astro` 里取文章）。
+- **404 页**（`src/pages/404.astro`）：像素字母画的「404」（`pixelWord`，橘色长条数字同色）、三行说明、BACK 回首页。网站地图不收录它。文字是 Claude 写的占位，主人可以改。
+- 草稿：列表、文章页、弹层、RSS 都走 `getPublishedPosts()`，草稿一律不出现。
+- 文章地址检查（`blog.ts` 的 `checkPostIds`）：文件名里有 `# ? % \`、只有符号（会生成空的一级目录）、未规范化的组合字符，或两篇撞地址时，构建直接报中文错误并指出文件。后台新建的文章不会触发。
+- 验证：`npm run build` 通过。用两篇临时公开文章（含长英文标题、长网址、表格、代码块）在内置浏览器 1280、375、320 宽下检查：无横向滚动，长标题和网址折行，宽表格在自己里面横向滚动；弹层第 2、3 行链接正确；Tab 能选中卡片，焦点框在整张卡片上；故意放 `zz-bad/#.md` 时构建报出预期的中文错误。删掉临时文章后：列表显示空状态，弹层第 2、3 行为空，网站地图和 RSS 里没有文章。没在 Safari、读屏软件和真实部署平台上测。
+- Codex 审查（gpt-6.2-sol high，只读）：无严重问题，3 个一般（特殊文件名的链接和页面对不上、两篇文章撞地址、长单词和宽表格撑宽手机页面）、1 个小问题（去掉圆点后 Safari 读屏忽略列表 → 加 `role="list"`），已全部修复并复测。Codex 提醒：如果部署到 GitHub Pages 的仓库子路径，404 页和字体的根路径要加前缀；Cloudflare Pages、Netlify 会直接用根目录的 `404.html`。
+- **补充审查**（Codex gpt-6.2-sol high，只读，三项同时进行）：
+  - 耳机页分区导语（ba3d23e）：没有问题。留空 / 空字符串 / 空格 / null 都不生成空段落，后台清空后会省略该字段，和校验一致。
+  - 依赖安全提醒（`svgo` 引入的 `css-what`）：风险低，暂不处理。公开页面不会执行到；后台只有开启 SVG 上传优化时才会用到，现在没开。npm 建议的“修复”是降级 Astro 和后台，不能照做；等上游 SVGO 更新后升级，再重新运行 `npm audit`。
+  - 手机版横向名片（4faa7fb）：320–700 宽符合设计。待办：
+    1. 一般｜不到 320px 时右栏会挤进右边留白。Claude 在 280 宽实测确认：右边只剩 9px，左边是 22px，没有横向滚动，只影响美观。Codex 建议按中英文较宽的一项预留空间，CMYY 窄屏可降到 2px，再窄就上下排。
+    2. 小｜浏览器缩放到 319.5px 这类小数宽度时，退回条件漏掉；建议用 `@media not all and (min-width: 320px)`。
+    3. 小（以前就有）｜缩放到 700.5px 时平板版短诗缩字规则还没生效，短诗可能溢出；建议平板规则从严格大于 700px 开始。
 
 ### 下一步建议
 "同步 claude.ai 草稿 v11–v14"一节的待办 1–3 已完成并合并到 main（2026-12-08）；可选项 a、b 已完成并合并到 main（2026-12-09）；首页数字改为像素书法、标签改像素单词已提交（2026-12-09，分支 `feat/brush-pixel-digits`）；"六条等宽 + 悬停变宽"已完成（分支 `feat/strip-hover-widen`，基于前者，待主人同意后提交合并）。
@@ -366,4 +384,6 @@
 
 2026-12-13：耳机页新增 Kadenz、Kasier、MM3A、两副蓝牙耳机，加了分区导语（分支 `feat/headphones-more-gear`，已合并到 main 并推送）。
 
-2026-12-16：字体遗留问题（`fix/fonts`）和自动检查、RSS、网站地图（`codex/ci-rss-sitemap`）已完成，按 Codex 审查修复并复查后合并到本地 main（86fdee9、61fefe4），合并后 `npm run build` 通过；还没推送，推送后要看 GitHub Actions 第一次运行的结果。之后主人在 Gemini 写内容（清单见 `docs/content/content-checklist.md`），前端接着做博客列表页和文章页。
+2026-12-16：字体遗留问题（`fix/fonts`）和自动检查、RSS、网站地图（`codex/ci-rss-sitemap`）已完成，按 Codex 审查修复并复查后合并到本地 main（86fdee9、61fefe4），合并后 `npm run build` 通过；已推送，GitHub Actions 第一次运行通过。
+
+2026-12-19：博客列表页、文章页、404 页已完成（分支 `feat/blog-pages`，见上一节），待主人看过后提交。接下来：主人定弹层其余几行和相机、手柄行的方向（清单见 `docs/content/content-checklist.md`），写 1–3 篇真文章；前端可以修手机名片的窄屏问题、做分享预览，再做相册。

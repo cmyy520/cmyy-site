@@ -60,6 +60,107 @@
 /* 正文里的图片：最宽不超过正文，按比例缩小（手机上大图不撑出屏幕） */
 .prose img { display: block; max-width: 100%; height: auto; }
 
+/* ===== 博客：列表页（.blog-index）和文章页（.post-body） ===== */
+
+/* 日期：像素字，灰一点 */
+.post-date {
+  display: block;
+  font-size: 12px; line-height: 1; letter-spacing: 2px; color: #8a847d;
+}
+.essay-head .post-date { margin-top: 18px; }
+
+.post-list { list-style: none; margin: 0; padding: 0; }
+.post-list > li + li { margin-top: 8px; border-top: 1px solid #2c2a28; }
+/* 整张卡片可点：标题链接的 ::after 铺满卡片 */
+.post-card {
+  position: relative;
+  display: flex; flex-direction: column;
+  padding: 26px 0 28px;
+}
+.post-card .post-date { order: -2; margin-bottom: 12px; }
+.post-cover {
+  order: -1;
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  margin-bottom: 18px; background: #161616;
+}
+.post-title {
+  margin: 0;
+  font-size: 22px; font-weight: 400; line-height: 1.6; letter-spacing: 1px;
+}
+.post-title a { color: #fff3e6; text-decoration: none; transition: color .2s; }
+.post-title a::after { content: ''; position: absolute; inset: 0; }
+.post-card:hover .post-title a { color: var(--accent); }
+/* 键盘选中时焦点框画在整张卡片上；不支持 :has 的浏览器保留链接自己的焦点框 */
+@supports selector(:has(a)) {
+  .post-title a:focus-visible { outline: none; }
+  .post-card:has(.post-title a:focus-visible) { outline: 3px solid #fff; outline-offset: 6px; }
+}
+.post-summary {
+  margin: 8px 0 0;
+  font-size: 15px; line-height: 1.9; color: #a9a29a;
+}
+.post-empty { margin: 0; color: #a9a29a; }
+
+/* 很长的英文单词、网址不撑破手机页面：放不下时在任意位置折行 */
+.post-heading, .post-title, .post-summary, .post-body { overflow-wrap: anywhere; }
+
+/* 文章页封面 */
+.post-hero { display: block; width: 100%; height: auto; margin: 0 0 40px; }
+
+/* 文章正文：Markdown 里可能出现的小标题、链接、列表、引用、分隔线、代码 */
+.post-body a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.post-body a:hover { color: #ffb27a; }
+.post-body h2, .post-body h3 { font-weight: 400; color: #fff3e6; }
+.post-body h2 { margin: 2.4em 0 .8em; font-size: 21px; line-height: 1.6; letter-spacing: 1px; }
+.post-body h3 { margin: 2em 0 .6em; font-size: 18px; line-height: 1.6; }
+.post-body ul, .post-body ol { margin: 0 0 1.4em; padding-left: 1.6em; }
+.post-body li + li { margin-top: .3em; }
+.post-body blockquote {
+  margin: 0 0 1.4em; padding: 2px 0 2px 18px;
+  border-left: 3px solid #3a3633; color: #c8c2bb;
+}
+.post-body hr { height: 1px; margin: 2.4em 0; border: 0; background: #2c2a28; }
+.post-body code {
+  padding: .1em .35em; border-radius: 3px;
+  font: .88em/1.6 ui-monospace, Consolas, monospace; background: #1a1918;
+}
+.post-body pre {
+  overflow-x: auto; margin: 0 0 1.4em; padding: 14px 16px;
+  line-height: 1.7; background: #141312; border: 1px solid #2c2a28;
+}
+.post-body pre code { padding: 0; background: none; }
+.post-body img { margin: 1.6em auto; }
+/* 表格：太宽时在表格自己里面横向滚动，页面不跟着变宽 */
+.post-body table {
+  display: block; max-width: 100%; overflow-x: auto;
+  margin: 0 0 1.4em; border-collapse: collapse;
+  font-size: 15px; line-height: 1.8;
+}
+/* 单元格不跟着上面的"任意位置折行"缩成一个字宽：至少留 5 个字宽，放不下就让表格滚动 */
+.post-body th, .post-body td {
+  min-width: 5em; padding: 6px 12px;
+  overflow-wrap: normal; text-align: left; border: 1px solid #2c2a28;
+}
+.post-body th { font-weight: 400; color: #fff3e6; background: #141312; }
+
+/* ===== 找不到页面（404） ===== */
+
+.lost-page { display: grid; place-items: center; }
+.lost {
+  width: min(34em, 100%);
+  font-family: var(--font-serif); color: var(--cream);
+}
+.lost h1 { margin: 0 0 32px; line-height: 0; }
+/* 像素「404」：一格整数像素，边缘清晰；颜色和首页橘色长条的刻印数字一致 */
+.lost-art {
+  display: block;
+  width: calc(var(--cols) * 14px); height: calc(9 * 14px);
+  color: #b5632e;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(3px 3px 0 #000);
+}
+.lost-text { margin: 0 0 40px; font-size: 17px; line-height: 2.1; color: #c8c2bb; }
+
 /* ===== 耳机页（.prose.gear）：分区标题、器材标题、提醒框 ===== */
 
 /* 分区：「头戴式耳机」「入耳式耳机」。橘色小字 + 一条延伸到右边的细线 */
@@ -106,4 +207,8 @@
   .kicker { font-size: 12px; }
   .essay h1 { font-size: 24px; }
   .prose { font-size: 16px; line-height: 2; }
+  .post-title { font-size: 19px; }
+  .post-summary { font-size: 14px; }
+  .lost-art { width: calc(var(--cols) * 9px); height: calc(9 * 9px); }
+  .lost-text { font-size: 16px; line-height: 2; }
 }
