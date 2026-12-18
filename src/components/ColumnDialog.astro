@@ -34,7 +34,7 @@ const rows = column.rows.map((row) => {
   <div class="panel">
     <h2 class="title" id={`${id}-title`}>
       <span class="visually-hidden">{srTitle}</span>
-      <span class:list={['title-art', { long: column.name.length > 10 }]} aria-hidden="true">
+      <span class="title-art" aria-hidden="true">
         <svg data-title-svg>
           <defs>
             <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="1000">

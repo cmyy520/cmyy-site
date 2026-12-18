@@ -27,7 +27,7 @@ const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
 </BaseLayout>
 
 <script>
-  import { fitTitle, preloadTitleFont, releaseTitle } from '../lib/dialogTitle';
+  import { fitTitle, preloadTitleFont } from '../lib/dialogTitle';
   import { closeWithMotion, finishMotion, openWithMotion, resetMotion } from '../lib/dialogMotion';
 
   preloadTitleFont();
@@ -65,7 +65,6 @@ const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       resetMotion(dialog);
-      releaseTitle(dialog);
       openers.get(dialog)?.focus();
     });
     // 按 Esc：拦下浏览器的直接关闭，改为播完动画再关。

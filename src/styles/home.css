@@ -270,10 +270,13 @@
 
 .panel { position: relative; z-index: 1; width: min(880px, 100%); text-align: center; }
 
-.title { margin: 0; line-height: 0; }
-.title-art { display: block; margin: 0 auto; width: min(620px, 100%); }
-.title-art.long { width: min(900px, 100%); }
-.title-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* 大标题：各栏目的字一样高（2026-12-19 主人选定），宽度随字数变，BLOG 不会因为字少被放得特别大。
+   字高 100px；窄屏按标题区宽度缩小（16cqw：9 个字母的 INTERESTS 刚好放得下）。
+   不支持 cqw 的旧浏览器固定 100px，放不下时 max-width 让整个标题等比缩小。
+   字高由这里定死，和字体有没有下载完无关，字体到达时下面的内容不会移动 */
+.title { margin: 0; line-height: 0; container-type: inline-size; }
+.title-art { display: block; margin: 0 auto; }
+.title-art svg { display: block; margin: 0 auto; width: auto; max-width: 100%; height: 100px; height: min(100px, 16cqw); overflow: visible; }
 .title-art .t { font-family: var(--font-brand); font-weight: 900; font-stretch: 125%; font-style: italic; }
 
 .tagline {
