@@ -19,7 +19,7 @@ const { Content } = await render(post);
 const date = postDate(post.data.date);
 const num = String(columns.findIndex((c) => c.id === 'blog') + 1).padStart(2, '0');
 ---
-<BaseLayout title={`${post.data.title} · CMYY`} description={post.data.summary}>
+<BaseLayout title={`${post.data.title} · CMYY`} description={post.data.summary} type="article">
   <!-- 正文宋体：构建时只裁出页面用到的字，见 scripts/article-font.mjs -->
   <link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />
   <main class="article-page">

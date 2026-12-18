@@ -49,18 +49,21 @@ const rows = column.rows.map((row) => {
     </h2>
     <p class="tagline" aria-hidden="true">CMYY.LOG : COLUMN {num}</p>
     <p class="sub">{column.subtitle}</p>
-    <ul class="rows">
-      {rows.map((row) => (
-        <li class="row">
-          <span class="ico" set:html={pixelIconSvg(row.icon)} />
-          <span class="txt">{row.text}</span>
-          {row.href ? (
-            <a class="go" href={row.href} aria-label={`进入：${row.text}`}>›</a>
-          ) : (
-            <span class="go" aria-hidden="true">›</span>
-          )}
-        </li>
-      ))}
+    {/* role="list"：去掉列表圆点后 Safari 读屏会忽略列表，显式标出来 */}
+    <ul class="rows" role="list">
+      {/* 有链接的行：整行就是一个链接，读屏只念一次行内文字；没有链接的行是普通的 div */}
+      {rows.map((row) => {
+        const Tag = row.href ? 'a' : 'div';
+        return (
+          <li>
+            <Tag class="row" href={row.href ?? undefined}>
+              <span class="ico" set:html={pixelIconSvg(row.icon)} />
+              <span class="txt">{row.text}</span>
+              <span class="go" aria-hidden="true">›</span>
+            </Tag>
+          </li>
+        );
+      })}
     </ul>
     <button type="button" class="back" data-close-dialog autofocus>
       <i aria-hidden="true">‹</i><span class="pixel">BACK</span>

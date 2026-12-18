@@ -5,12 +5,15 @@ import ColumnStrip from '../components/ColumnStrip.astro';
 import ColumnDialog from '../components/ColumnDialog.astro';
 import { columns } from '../data/site';
 import { labelMetrics } from '../lib/pixelWords';
+// 弹层大标题的字体：页面一打开就提前下载，点开栏目时通常已经就绪，标题不用先用后备字体排一次
+import titleFontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2?url';
 import '../styles/home.css';
 
 // 六条长条的像素单词统一按最宽的单词、最多的行数定大小（home.css 里的 --cell、--label-h 会用到）
 const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
 ---
 <BaseLayout>
+  <link slot="head" rel="preload" href={titleFontUrl} as="font" type="font/woff2" crossorigin />
   <main class="stage">
     <BrandPanel />
     <nav class="strips" aria-label="栏目" style={`--word-max:${maxCols};--word-lines:${maxLines}`}>
@@ -24,7 +27,7 @@ const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
 </BaseLayout>
 
 <script>
-  import { fitTitle, preloadTitleFont } from '../lib/dialogTitle';
+  import { fitTitle, preloadTitleFont, releaseTitle } from '../lib/dialogTitle';
   import { closeWithMotion, finishMotion, openWithMotion, resetMotion } from '../lib/dialogMotion';
 
   preloadTitleFont();
@@ -62,6 +65,7 @@ const { maxCols, maxLines } = labelMetrics(columns.map((c) => c.name));
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       resetMotion(dialog);
+      releaseTitle(dialog);
       openers.get(dialog)?.focus();
     });
     // 按 Esc：拦下浏览器的直接关闭，改为播完动画再关。

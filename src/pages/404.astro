@@ -9,7 +9,7 @@ import '../styles/article.css';
 
 const art = pixelWord('404');
 ---
-<BaseLayout title="找不到页面 · CMYY" description="这个地址没有内容。">
+<BaseLayout title="找不到页面 · CMYY" description="这个地址没有内容。" indexable={false}>
   <!-- 正文宋体：构建时只裁出页面用到的字，见 scripts/article-font.mjs -->
   <link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />
   <main class="article-page lost-page">

@@ -54,6 +54,7 @@ npm config set registry https://registry.npmmirror.com
 | 左栏标识 | CMYY 像素大字和倒影在 `src/lib/pixelLogo.ts`；英文、中文文字在 `src/data/site.ts` 的 `brand`（改了中文要运行 `npm run fonts`）；颜色和大小在 `src/styles/home.css` |
 | 首页的颜色、大小、动画 | `src/styles/home.css` |
 | 全站颜色和字体 | `src/styles/global.css` |
+| 分享预览图（链接发出去时显示的图） | `src/lib/shareCard.ts`（构建时自动生成 `/og.png`）；网站正式地址在 `astro.config.mjs` 的 `site` |
 
 像素字体只包含网页里用到的字符。如果新加了像素字体显示的文字，需要运行 `npm run fonts` 重新生成。
 

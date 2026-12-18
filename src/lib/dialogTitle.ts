@@ -62,7 +62,10 @@ function measure(svg: SVGSVGElement): boolean {
 
 export async function fitTitle(dialog: HTMLDialogElement): Promise<void> {
   const svg = dialog.querySelector<SVGSVGElement>('[data-title-svg]');
-  if (!svg || svg.dataset.fitted) return;
+  if (!svg) return;
+  // 每次打开先放开上一轮可能留下的锁定（快速关了又开时，上一轮的 close 收尾可能被跳过）
+  releaseTitle(dialog);
+  if (svg.dataset.fitted) return;
 
   const text = svg.querySelector('text.t')?.textContent ?? '';
   const ready = titleFontReady(text);
@@ -72,6 +75,13 @@ export async function fitTitle(dialog: HTMLDialogElement): Promise<void> {
     return;
   }
 
+  // 字体还没到：先把标题区的宽高比按后备字体的结果固定住。字体到了重新量时，
+  // 新标题在这个区域里按比例放下（SVG 默认等比居中），下面的说明、三行和 BACK 不会跟着移动。
+  // 固定的是比例不是像素高度：等字体期间旋转屏幕、缩放窗口，标题区仍跟着宽度变。
+  // 弹层关闭时（或下次打开时）由 releaseTitle 放开，届时字体已就绪，按正常比例显示。
+  // 用排版尺寸（不受打开动画里的 transform 影响）
+  const art = svg.parentElement;
+  if (art?.offsetWidth && art.offsetHeight) svg.style.aspectRatio = `${art.offsetWidth} / ${art.offsetHeight}`;
   try {
     await document.fonts.load(TITLE_FONT, text);
   } catch {
@@ -79,4 +89,10 @@ export async function fitTitle(dialog: HTMLDialogElement): Promise<void> {
   }
   // 等字体期间弹层可能已经关了：这时量不到尺寸，留到下次打开再量
   if (dialog.open && measure(svg)) svg.dataset.fitted = '1';
+}
+
+/** 弹层关闭后调用：放开 fitTitle 临时固定的标题宽高比 */
+export function releaseTitle(dialog: HTMLDialogElement): void {
+  const svg = dialog.querySelector<SVGSVGElement>('[data-title-svg]');
+  if (svg) svg.style.aspectRatio = '';
 }

@@ -6,8 +6,17 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** 分享预览里的类型：普通页面 website，博客文章 article */
+  type?: 'website' | 'article';
+  /** 404 这类没有固定地址的页面设为 false：不声明自己的规范地址，也不让搜索引擎收录 */
+  indexable?: boolean;
 }
-const { title = site.title, description = site.description } = Astro.props;
+const { title = site.title, description = site.description, type = 'website', indexable = true } = Astro.props;
+// 分享预览要用完整地址。域名在 astro.config.mjs 的 site（现在是占位的 example.com，部署时改那一处）。
+// 图片路径带上 BASE_URL：以后如果部署在子目录（如 /cmyy-site/），图片地址跟着变
+const pageUrl = indexable && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const imagePath = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}og.png`;
+const imageUrl = Astro.site ? new URL(imagePath, Astro.site).href : imagePath;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -20,6 +29,20 @@ const { title = site.title, description = site.description } = Astro.props;
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     <title>{title}</title>
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
+    {!indexable && <meta name="robots" content="noindex" />}
+    <!-- 分享预览：链接发到聊天软件、社交平台时显示的标题、简介和图（图由 src/pages/og.png.ts 生成） -->
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CMYY 像素标识和六条栏目长条" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
   </head>
   <body>

@@ -302,13 +302,12 @@
 }
 .ico svg { width: 24px; height: 24px; display: block; }
 .row .go { font: 32px/1 Georgia, serif; padding-bottom: 4px; text-decoration: none; }
-.row:hover .ico, .row:hover .go, .row:focus-within .ico, .row:focus-within .go { color: var(--accent); border-color: var(--accent); }
-/* 优先级要高过上面的 .row:hover .go，否则橘色箭头会和橘色圆底混在一起 */
-.row a.go:hover { background: var(--accent); color: #111; }
-/* 有链接的行：整行都能点，不只是右边的小箭头（手机上更好点） */
-a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
-/* 键盘选中链接时，焦点框画在整行上，和可点范围一致 */
-.row:has(a.go:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.row:hover .ico, .row:hover .go, .row:focus-visible .ico, .row:focus-visible .go { color: var(--accent); border-color: var(--accent); }
+/* 有链接的行整行就是一个 <a>：去掉链接默认的颜色和下划线；悬停时右边箭头变成橘底深色箭头 */
+a.row { color: inherit; text-decoration: none; }
+a.row:hover .go { background: var(--accent); color: #111; }
+/* 键盘选中时焦点框画在整行上 */
+a.row:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .row .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; min-height: 1.6em; border-bottom: 1px dashed rgba(255, 255, 255, .12); margin-right: 6px; }
 
 .back {
@@ -335,6 +334,21 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
   .hero { --pad-b: 5vh; --poem-h: calc(var(--poem-fs) * 11.7); }   /* 标识组的宽度公式会跟着算 */
   .poem { line-height: 1.75; }
   .poem p + p { margin-top: .6em; }
+}
+/* 手机、平板浏览器的地址栏收起时 vh 按"收起后"的高度算，地址栏展开时页面（100dvh）比它矮，
+   左栏按 vh 排的内容就多出一截，冒出独立滚动条（宽而矮的屏幕上最明显）。
+   支持 svh（地址栏展开时的高度）的浏览器改用 svh：内容总能放下；电脑上 svh 和 vh 一样，外观不变。
+   放在平板规则前面：平板那条要覆盖这里的诗字号 */
+@supports (height: 1svh) {
+  .hero {
+    --pad-b: 7svh;
+    --poem-fs: clamp(15px, min(1.1vw, 2.2svh), 20px);
+    padding-top: calc(12svh - 14px);
+  }
+  .brand-stack { --available-h: calc(88svh + 14px - var(--pad-b) - var(--hero-gap) - var(--poem-h) - 16px); }
+  @media (max-height: 720px) and (min-width: 700.01px) {
+    .hero { --pad-b: 5svh; }
+  }
 }
 /* 平板：左栏很窄，诗最长一行（14 个字）要放得下。
    电脑和平板的规则都从 700.01px 开始，和手机的 max-width: 700px 无缝衔接（缩放后的 700.5px 也有样式） */
