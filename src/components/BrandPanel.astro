@@ -11,7 +11,8 @@ const { words, name } = site.brand;
   <h1 class="visually-hidden">CMYY · {name}</h1>
   {/* 下面的像素标识对读屏隐藏；英文副标题在这里单独给读屏念一次 */}
   <p class="visually-hidden" lang="en">{words.join(' ')}</p>
-  <div class="brand-stack" aria-hidden="true">
+  {/* --zh-chars：中文名有几个字，手机名片按它给右边一栏留宽度（见 home.css） */}
+  <div class="brand-stack" aria-hidden="true" style={`--zh-chars:${[...name].length}`}>
     <svg class="b-cmyy" viewBox="0 0 42 23" shape-rendering="crispEdges">
       <defs><path id="brand-face" d={face} /></defs>
       <use href="#brand-face" transform="translate(1 1)" fill="#161c28" />

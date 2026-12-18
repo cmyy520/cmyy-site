@@ -109,7 +109,7 @@
   .strips:has(> .strip:focus-visible) > .strip:hover:not(:focus-visible) { flex-grow: 1; }
 }
 /* 701–829px：等宽时橘色长条不到 96px，放不下 Interests（最小一格 2px）加两边留白。这一段橘色稍宽、灰色稍窄（灰色此时只留数字） */
-@media (max-width: 829.9px) and (min-width: 701px) {
+@media (max-width: 829.9px) and (min-width: 700.01px) {
   .strips > .strip { flex-grow: 1.2; }
   .strips > .strip.tbc { flex-grow: .8; }
 }
@@ -211,7 +211,7 @@
 .strip.tbc .label b::after { display: none; }
 .strip.tbc:hover .label b, .strip.tbc:focus-visible .label b { color: #c9b6a4; }
 /* 860px 以下的电脑 / 平板：长条不到 100px 宽，灰色长条放不下 continued，只留数字；读屏仍会念"尚未开放" */
-@media (max-width: 859.9px) and (min-width: 701px) { .strip.tbc .label { display: none; } }
+@media (max-width: 859.9px) and (min-width: 700.01px) { .strip.tbc .label { display: none; } }
 /* 未开放的栏目点了不弹窗：悬停、聚焦（手机上是点一下）时显示一行 coming soon */
 .strip.tbc { cursor: default; }
 .strip.tbc .label small:empty { display: none; }
@@ -331,13 +331,14 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* 矮屏（如 1280×680 的笔记本）：诗排紧一点，别压到底边 */
-@media (max-height: 720px) and (min-width: 701px) {
+@media (max-height: 720px) and (min-width: 700.01px) {
   .hero { --pad-b: 5vh; --poem-h: calc(var(--poem-fs) * 11.7); }   /* 标识组的宽度公式会跟着算 */
   .poem { line-height: 1.75; }
   .poem p + p { margin-top: .6em; }
 }
-/* 平板：左栏很窄，诗最长一行（14 个字）要放得下 */
-@media (max-width: 900px) and (min-width: 701px) {
+/* 平板：左栏很窄，诗最长一行（14 个字）要放得下。
+   电脑和平板的规则都从 700.01px 开始，和手机的 max-width: 700px 无缝衔接（缩放后的 700.5px 也有样式） */
+@media (max-width: 900px) and (min-width: 700.01px) {
   .hero { --poem-fs: min(15px, 1.75vw); }
   .poem { letter-spacing: 0; }
 }
@@ -354,7 +355,9 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
     display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; column-gap: 16px;
     --small-cell: 3px;
     --zh-size: 12px;
-    --brand-width: min(100cqw - 42 * var(--small-cell) - 20px, 7px * 42);
+    /* 右边一栏的宽度：最宽的英文单词（42 格）和中文名（每字约 1.32 个字号宽，最后一个字的字距用负边距抵掉）取较宽的 */
+    --right-w: max(42 * var(--small-cell), var(--zh-size) * (1.32 * var(--zh-chars, 7) - .32));
+    --brand-width: min(100cqw - var(--right-w) - 20px, 7px * 42);
   }
   .b-cmyy { grid-row: 1 / 3; }
   .b-words { margin: 0; align-self: end; justify-items: end; }
@@ -384,7 +387,29 @@ a.go::after { content: ''; position: absolute; inset: 0; border-radius: 40px; }
   .back { margin-top: 36px; }
 }
 
-/* 特别窄的手机（不到 320px）：两边放不下一格 3px 的英文，英文退回 2px，CMYY 跟着缩小，不挤、不横向滚动 */
-@media (max-width: 319px) {
+/* 手机上 CMYY 一格最小可以到 2px（电脑上最小 3px）：不到 320px 宽、或桌面浏览器滚动条占掉一些宽度时，
+   CMYY 缩小一档，右边的英文和中文才能和左边留出一样的空白 */
+@supports (width: round(down, 5.5px, 1px)) and (width: 1cqw) {
+  @media (max-width: 700px) {
+    .brand-stack { --brand-cell: clamp(2px, round(down, var(--brand-width) / 42, 1px), 14px); }
+  }
+}
+
+/* 特别窄的手机（不到 320px）：两边放不下一格 3px 的英文，英文退回 2px，CMYY 跟着缩小，不挤、不横向滚动。
+   写成 not (min-width: 320px)，浏览器缩放后的 319.5px 这类小数宽度也算在内 */
+@media not all and (min-width: 320px) {
   .brand-stack { --small-cell: 2px; }
+}
+/* 不支持整格取整的旧浏览器：CMYY 固定一格，不到 320px 时用 2px */
+@supports not ((width: round(down, 5.5px, 1px)) and (width: 1cqw)) {
+  @media not all and (min-width: 320px) {
+    .brand-stack { --brand-cell: 2px; }
+  }
+}
+/* 再窄（不到 250px）一行放不下：CMYY 在上，英文和中文排在下面，都靠左 */
+@media not all and (min-width: 250px) {
+  .brand-stack { grid-template-columns: auto; justify-content: start; row-gap: 8px; --brand-width: 100cqw; }
+  .b-cmyy { grid-row: auto; }
+  .b-words { justify-items: start; }
+  .b-zh { justify-self: start; }
 }
