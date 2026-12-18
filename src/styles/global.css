@@ -9,6 +9,18 @@
   font-display: swap;
 }
 
+/* 英文标题字：Archivo 斜体可变字体（OFL），由 scripts/subset-title-font.mjs 精简：只含基本英文字符，
+   粗细 700–900、宽窄 100%–125%。其他字符（中文、带重音的字母）落到后面的后备字体 */
+@font-face {
+  font-family: 'Archivo Variable';
+  src: url('/fonts/archivo-title-subset.woff2') format('woff2-variations'), url('/fonts/archivo-title-subset.woff2') format('woff2');
+  font-weight: 700 900;
+  font-stretch: 100% 125%;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+
 :root {
   --bg: #0b0b0b;
   --accent: #ff8a36;            /* 主橘色，只做点缀（"余晖"） */

@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "fonts": "node scripts/subset-pixel-font.mjs && node scripts/subset-poem-font.mjs"
+    "fonts": "node scripts/subset-pixel-font.mjs && node scripts/subset-poem-font.mjs && node scripts/subset-title-font.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

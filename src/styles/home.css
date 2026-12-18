@@ -140,9 +140,16 @@
    宽度约为长条宽的 58%：只跟一半的变宽幅度，悬停时平滑放大一点（橘色约 +25%，灰色约 +12%）；
    宽而矮的窗口里再按长条高度封顶，保证下排标签还在长条里。
    --num-ratio（数字画布的高宽比）由 ColumnStrip.astro 写在长条上 */
+/* 不支持容器单位（cqw / cqh）的旧浏览器（如 Safari 15）：按长条平时的宽度和屏幕高度算，悬停时数字不跟着放大。
+   自定义属性不会因为写了不认识的单位而作废，所以带 cqw / cqh 的写法要放进 @supports，否则旧浏览器里整个尺寸算不出来 */
 .strip {
-  --num-base: calc(var(--strip-rest) + (100cqw - var(--strip-rest)) * .5);
-  --num-w: min(var(--num-base) * .58, (50cqh - var(--label-h) - 32px) / var(--num-ratio));
+  --num-w: min(var(--strip-rest) * .58, (50vh - var(--label-h) - 32px) / var(--num-ratio));
+}
+@supports (width: 1cqw) and (height: 1cqh) {
+  .strip {
+    --num-base: calc(var(--strip-rest) + (100cqw - var(--strip-rest)) * .5);
+    --num-w: min(var(--num-base) * .58, (50cqh - var(--label-h) - 32px) / var(--num-ratio));
+  }
 }
 .strip .num {
   position: absolute;
