@@ -1,4 +1,4 @@
-/* ===== 文章类页面（关于我、耳机页）：长中文阅读版式 ===== */
+/* ===== 文章类页面（关于我、耳机页、游戏页）：长中文阅读版式 ===== */
 
 .article-page {
   position: relative;
@@ -176,14 +176,21 @@
 
 /* 器材：大字器材名，下面一行灰一点的短评 */
 .gear h3 { margin: 28px 0 22px; font-weight: 400; }
-.gear .gear-name {
+/* 游戏页（.prose.games）的游戏名、短评和这里同一套字号颜色 */
+.gear .gear-name, .games .game-name {
   display: block;
   font-size: 23px; line-height: 1.5; letter-spacing: 1px; color: #fff3e6;
 }
-.gear .gear-take {
+.gear .gear-take, .games .game-take {
   display: block; margin-top: 6px;
   font-size: 15px; line-height: 1.8; letter-spacing: .5px; color: #a9a29a;
 }
+
+/* ===== 游戏页：每款游戏前留出和耳机页分区一样的距离，游戏名右边一条细线分隔 ===== */
+.games h2 { margin: 72px 0 22px; font-weight: 400; }
+/* overflow-wrap：以后加很长、中间没有空格的英文游戏名，窄屏也能折行，不撑出正文 */
+.games .game-name { display: flex; align-items: center; gap: 14px; overflow-wrap: anywhere; }
+.games .game-name::after { content: ''; flex: 1; min-width: 24px; height: 1px; background: #2c2a28; }
 
 /* 提醒：左边一道橘线，像档案上的批注 */
 .gear .caution {
@@ -200,9 +207,9 @@
 
 @media (max-width: 700px) {
   .article-page { padding: 24px 20px 72px; }
-  .gear h2 { margin-top: 56px; }
-  .gear .gear-name { font-size: 20px; }
-  .gear .gear-take { font-size: 14px; }
+  .gear h2, .games h2 { margin-top: 56px; }
+  .gear .gear-name, .games .game-name { font-size: 20px; }
+  .gear .gear-take, .games .game-take { font-size: 14px; }
   .essay { margin-top: 48px; }
   .kicker { font-size: 12px; }
   .essay h1 { font-size: 24px; }

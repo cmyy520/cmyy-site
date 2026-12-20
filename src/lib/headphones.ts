@@ -1,11 +1,5 @@
 import { z } from 'astro/zod';
-
-const required = '请填写文字，不能只填空格。';
-const text = z.string({ error: required }).trim().min(1, required);
-function list<T extends z.ZodType>(schema: T) {
-  const message = '请至少添加一项。';
-  return z.array(schema, { error: message }).min(1, message);
-}
+import { createHeadingIds, escapeText, issueLocation, listOf as list, requiredText as text } from './essayData';
 
 const paragraph = z.object({
   kind: z.enum(['normal', 'caution'], { error: '请选择普通正文或提醒框。' }),
@@ -35,10 +29,6 @@ const labels: Record<string, string> = {
   take: '一句话短评', paragraphs: '正文段落', kind: '段落类型', text: '段落内容',
 };
 
-function escapeText(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
-
 // 开篇只保留颜文字的读屏标签及其中的实体，其他输入都按纯文字显示。
 function renderIntro(value: string): string {
   const kaomoji = /(<span class="kaomoji" role="img" aria-label="[^"<>]+">[^<>]+<\/span>)/;
@@ -49,20 +39,12 @@ export function renderHeadphones(data: unknown) {
   const result = page.safeParse(data);
   if (!result.success) {
     const { path, message } = result.error.issues[0];
-    const location = path.map((key) => typeof key === 'number'
-      ? `（第 ${key + 1} 项）` : labels[String(key)]).join('');
+    const location = issueLocation(path, labels);
     throw new Error(`耳机页「${location || '页面数据'}」${message}`);
   }
 
   // 沿用原页面标题的锚点写法，同名标题按出现顺序加后缀。
-  const used = new Set<string>();
-  function headingId(title: string) {
-    const base = title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-') || 'gear';
-    let id = base;
-    for (let i = 1; used.has(id); i++) id = `${base}-${i}`;
-    used.add(id);
-    return id;
-  }
+  const headingId = createHeadingIds('gear');
 
   const { title, introTitle, intro, sections } = result.data;
   const lines = [`<h2 id="${headingId(introTitle)}">${escapeText(introTitle)}</h2>`];

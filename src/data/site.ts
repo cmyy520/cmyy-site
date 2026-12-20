@@ -31,7 +31,7 @@ export interface DialogRow {
   /** 点击箭头要去的地址，暂时没有；为 null 时箭头不可用 */
   href: string | null;
   /**
-   * 这一行通向站内哪篇文章（'about' 关于页 / 'headphones' 耳机页）。
+   * 这一行通向站内哪篇文章（'about' 关于页 / 'headphones' 耳机页 / 'games' 游戏页）。
    * text 留空时自动显示那篇文章的标题，后台改了标题这里跟着变；text 写了字就用 text。
    */
   page?: PageId;
@@ -101,10 +101,10 @@ export const columns: Column[] = [
     subtitle: '',
     open: true,
     rows: [
-      // text 留空 = 显示耳机页的标题（同上）
+      // text 留空 = 显示耳机页、游戏页的标题（同上）
       { icon: 'headphones', text: '', page: 'headphones', href: '/interests/headphones/' },
       emptyRow('camera'),
-      emptyRow('gamepad'),
+      { icon: 'gamepad', text: '', page: 'games', href: '/interests/games/' },
     ],
   },
   tbc('tbc-4'),

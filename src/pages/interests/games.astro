@@ -1,0 +1,30 @@
+---
+/**
+ * 游戏页：几款印象最深的游戏。文字在 src/data/games.json，改文字只改那个文件。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import games from '../../data/games.json';
+import { renderGames } from '../../lib/games';
+import '../../styles/article.css';
+
+const { title, body } = renderGames(games);
+---
+<BaseLayout title={`${title} · CMYY`} description="陈末忆雨玩过的游戏里，印象最深的几款。">
+  <!-- 正文宋体：构建时只裁出页面用到的字，见 scripts/article-font.mjs -->
+  <link slot="head" rel="stylesheet" href="/fonts/article-serif.css" />
+  <main class="article-page">
+    <a class="back-home" href="/">
+      <i aria-hidden="true">‹</i><span class="pixel">BACK</span><span class="visually-hidden">回到首页</span>
+    </a>
+
+    <article class="essay">
+      <header class="essay-head">
+        <p class="kicker" aria-hidden="true">CMYY.LOG : COLUMN 03 /// INTERESTS</p>
+        <h1>{title}</h1>
+      </header>
+      <div class="prose games">
+        <Fragment set:html={body} />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

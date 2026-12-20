@@ -5,15 +5,18 @@
  */
 import { frontmatter as aboutPage } from '../data/about.md';
 import headphonesPage from '../data/headphones.json';
+import gamesPage from '../data/games.json';
 
 const titles = {
   about: aboutPage.title as unknown,
   headphones: headphonesPage.title as unknown,
+  games: gamesPage.title as unknown,
 };
 /** 标题没填（或只有空格）时显示的文字，免得入口变成空白 */
 const fallback: Record<PageId, string> = {
   about: '关于我',
   headphones: '我的耳机',
+  games: '我的游戏',
 };
 
 export type PageId = keyof typeof titles;
